@@ -334,45 +334,43 @@ export function VerificationDashboard(): React.JSX.Element {
             aria-modal="true"
             aria-labelledby="first-verification-title"
             aria-describedby="first-verification-description"
-            className="w-full max-w-md rounded-2xl bg-background p-5 shadow-2xl sm:p-7"
+            className="relative max-h-[calc(100dvh-2.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-background px-5 pb-6 pt-14 shadow-2xl sm:px-8 sm:pb-8 sm:pt-16"
           >
-            <div className="flex items-start justify-between gap-4">
-              <span className="grid size-12 place-items-center rounded-xl bg-brand/10 text-brand">
-                <BadgeCheck className="size-7" stroke={1.8} aria-hidden="true" />
-              </span>
-              <button
-                type="button"
-                aria-label="Close verification message"
-                onClick={() => setShowFirstVerificationModal(false)}
-                className="grid size-9 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
-              >
-                <X className="size-5" aria-hidden="true" />
-              </button>
-            </div>
-            <h2 id="first-verification-title" className="mt-5 text-xl font-semibold">
+            <button
+              type="button"
+              aria-label="Close verification message"
+              onClick={() => setShowFirstVerificationModal(false)}
+              className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground sm:right-6 sm:top-6"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+            <h2
+              id="first-verification-title"
+              className="text-center text-lg font-semibold sm:text-xl"
+            >
               Congratulations! Your first check is complete.
             </h2>
             <p
               id="first-verification-description"
-              className="mt-2 text-sm leading-6 text-muted-foreground"
+              className="mx-auto mt-3 max-w-md text-center text-sm leading-6 text-muted-foreground"
             >
               You can now fund your wallet and participate in available opportunities. Complete your
               remaining checks for full account access.
             </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
               <Link
                 href="/discover"
                 onClick={() => setShowFirstVerificationModal(false)}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:brightness-110"
+                className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:brightness-110 sm:text-sm"
               >
-                Explore opportunities <ArrowRight className="size-4" aria-hidden="true" />
+                Co-fund/co-own opportunities
               </Link>
               <button
                 type="button"
                 onClick={() => setShowFirstVerificationModal(false)}
-                className="min-h-11 flex-1 rounded-lg border px-4 text-sm font-semibold hover:bg-muted"
+                className="min-h-11 min-w-0 flex-1 rounded-lg border px-3 text-xs font-semibold hover:bg-muted sm:text-sm"
               >
-                Complete verification
+                Continue verification
               </button>
             </div>
           </section>
