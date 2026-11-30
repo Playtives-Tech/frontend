@@ -6,6 +6,7 @@ import {
   IconArrowUpRight as ArrowUpRight,
   IconChartLine as ChartNoAxesCombined,
   IconChartPie,
+  IconPencil,
   IconX as X,
 } from '@tabler/icons-react';
 import { formatNaira } from '@/components/ownership/formatters';
@@ -166,7 +167,7 @@ export function WealthGoalCard({
               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/10 px-3 text-[.8rem] font-semibold text-brand transition hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               aria-label="Edit wealth goal"
             >
-              Edit goal <ArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
+              Edit <IconPencil className="size-4" stroke={1.8} aria-hidden="true" />
             </button>
           ) : null}
         </div>

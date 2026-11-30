@@ -201,141 +201,6 @@ export function PortfolioV2(): React.JSX.Element {
             hidden={section !== 'overview'}
             className="space-y-6"
           >
-            <section className="rounded-2xl border border-brand/20 bg-background p-4 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <IconChartLine className="size-5 text-brand" stroke={1.8} aria-hidden="true" />
-                  <h2 className="text-base font-semibold">Wealth goal</h2>
-                </div>
-                {!goal.isPending && !goal.isError ? (
-                  <Link
-                    href="/#wealth-goal"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/10 px-3 text-xs font-semibold text-brand transition hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                  >
-                    {target ? 'Edit goal' : 'Set goal'}{' '}
-                    <IconArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
-                  </Link>
-                ) : null}
-              </div>
-              {goal.isPending ? (
-                <p className="mt-4 text-xs text-muted-foreground">Loading your goal…</p>
-              ) : null}
-              {goal.isError ? (
-                <p className="mt-4 text-xs text-muted-foreground">
-                  Goal unavailable.{' '}
-                  <button
-                    type="button"
-                    onClick={() => void goal.refetch()}
-                    className="font-semibold text-brand underline"
-                  >
-                    Try again
-                  </button>
-                </p>
-              ) : null}
-              {target ? (
-                <>
-                  <div className="mt-5">
-                    <p className="text-xs text-muted-foreground">Monthly income target</p>
-                    <p className="mt-1 break-words text-lg font-bold tabular-nums text-foreground sm:text-xl">
-                      {money(goal.data?.monthlyTargetMinorUnits ?? 0)}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Portfolio progress</p>
-                      <p className="mt-1 text-xs font-semibold tabular-nums">
-                        {compactMoney(data.productivePortfolioMinorUnits)}{' '}
-                        <span className="font-normal text-muted-foreground">
-                          of {compactMoney(target)}
-                        </span>
-                      </p>
-                    </div>
-                    <span className="text-sm font-bold tabular-nums text-brand">
-                      {progressLabel}
-                    </span>
-                  </div>
-                  <div
-                    role="progressbar"
-                    aria-label="Wealth goal progress"
-                    aria-valuenow={Math.min(100, Math.max(0, rawProgress))}
-                    aria-valuetext={progressLabel}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-brand/10"
-                  >
-                    <div
-                      className="h-full rounded-full bg-brand"
-                      style={{ width: `${Math.min(100, Math.max(0, rawProgress))}%` }}
-                    />
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setExactGoalOpen(true)}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/25 bg-brand/5 px-3 text-xs font-semibold text-brand transition hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    >
-                      <IconListDetails className="size-4" stroke={1.8} aria-hidden="true" />
-                      See exact amounts
-                    </button>
-                    {/* <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                      <IconInfoCircle className="size-3.5" stroke={1.8} aria-hidden="true" />
-                      Planning estimate; returns aren’t guaranteed.
-                    </p> */}
-                  </div>
-                </>
-              ) : !goal.isPending && !goal.isError ? (
-                <p className="mt-4 text-xs text-muted-foreground">
-                  Set a goal to track your progress.
-                </p>
-              ) : null}
-            </section>
-            {exactGoalOpen && target ? (
-              <div
-                className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
-                onMouseDown={(event) => {
-                  if (event.target === event.currentTarget) setExactGoalOpen(false);
-                }}
-              >
-                <section
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="exact-goal-title"
-                  className="w-full max-w-md rounded-2xl bg-background p-5 shadow-2xl sm:p-6"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h2 id="exact-goal-title" className="text-base font-semibold">
-                      Exact goal amounts
-                    </h2>
-                    <button
-                      type="button"
-                      aria-label="Close goal amounts"
-                      onClick={() => setExactGoalOpen(false)}
-                      className="grid size-8 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
-                    >
-                      <IconX className="size-4" />
-                    </button>
-                  </div>
-                  <dl className="mt-4 divide-y divide-border rounded-xl border border-border px-4">
-                    {[
-                      ['Monthly income target', goal.data?.monthlyTargetMinorUnits ?? 0],
-                      ['Target portfolio', target],
-                      ['Productive portfolio', data.productivePortfolioMinorUnits],
-                      ['Remaining', Math.max(0, target - data.productivePortfolioMinorUnits)],
-                    ].map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="flex flex-wrap justify-between gap-2 py-3 text-xs"
-                      >
-                        <dt className="text-muted-foreground">{label}</dt>
-                        <dd className="break-all font-semibold tabular-nums">
-                          {money(Number(value))}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              </div>
-            ) : null}
             <section
               aria-label="Portfolio summary"
               className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4"
@@ -462,6 +327,136 @@ export function PortfolioV2(): React.JSX.Element {
                 ) : null}
               </section>
             </div>
+            <section className="rounded-2xl border border-brand/20 bg-background p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <IconChartLine className="size-5 text-brand" stroke={1.8} aria-hidden="true" />
+                  <h2 className="text-base font-semibold">Wealth goal</h2>
+                </div>
+                {!goal.isPending && !goal.isError ? (
+                  <Link
+                    href="/#wealth-goal"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/10 px-3 text-xs font-semibold text-brand transition hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  >
+                    {target ? 'Edit' : 'Set goal'}{' '}
+                    <IconArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
+                  </Link>
+                ) : null}
+              </div>
+              {goal.isPending ? (
+                <p className="mt-4 text-xs text-muted-foreground">Loading your goal…</p>
+              ) : null}
+              {goal.isError ? (
+                <p className="mt-4 text-xs text-muted-foreground">
+                  Goal unavailable.{' '}
+                  <button
+                    type="button"
+                    onClick={() => void goal.refetch()}
+                    className="font-semibold text-brand underline"
+                  >
+                    Try again
+                  </button>
+                </p>
+              ) : null}
+              {target ? (
+                <>
+                  <div className="mt-5">
+                    <p className="text-xs text-muted-foreground">Monthly income target</p>
+                    <p className="mt-1 break-words text-lg font-bold tabular-nums text-foreground sm:text-xl">
+                      {money(goal.data?.monthlyTargetMinorUnits ?? 0)}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="shrink-0 text-xs text-muted-foreground">Progress:</span>
+                      <span className="break-words text-xs font-semibold tabular-nums">
+                        {money(data.productivePortfolioMinorUnits)}{' '}
+                        <span className="font-normal text-muted-foreground">of {money(target)}</span>
+                      </span>
+                    </div>
+                    <div
+                      role="progressbar"
+                      aria-label="Wealth goal progress"
+                      aria-valuenow={Math.min(100, Math.max(0, rawProgress))}
+                      aria-valuetext={progressLabel}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-2 w-full min-w-0 flex-none overflow-hidden rounded-full bg-brand/10 sm:w-auto sm:min-w-24 sm:flex-1"
+                    >
+                      <div
+                        className="h-full rounded-full bg-brand"
+                        style={{ width: `${Math.min(100, Math.max(0, rawProgress))}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setExactGoalOpen(true)}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/25 bg-brand/5 px-3 text-xs font-semibold text-brand transition hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    >
+                      <IconListDetails className="size-4" stroke={1.8} aria-hidden="true" />
+                      See exact amounts
+                    </button>
+                    {/* <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                      <IconInfoCircle className="size-3.5" stroke={1.8} aria-hidden="true" />
+                      Planning estimate; returns aren’t guaranteed.
+                    </p> */}
+                  </div>
+                </>
+              ) : !goal.isPending && !goal.isError ? (
+                <p className="mt-4 text-xs text-muted-foreground">
+                  Set a goal to track your progress.
+                </p>
+              ) : null}
+            </section>
+            {exactGoalOpen && target ? (
+              <div
+                className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setExactGoalOpen(false);
+                }}
+              >
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="exact-goal-title"
+                  className="w-full max-w-md rounded-2xl bg-background p-5 shadow-2xl sm:p-6"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 id="exact-goal-title" className="text-base font-semibold">
+                      Exact goal amounts
+                    </h2>
+                    <button
+                      type="button"
+                      aria-label="Close goal amounts"
+                      onClick={() => setExactGoalOpen(false)}
+                      className="grid size-8 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+                    >
+                      <IconX className="size-4" />
+                    </button>
+                  </div>
+                  <dl className="mt-4 divide-y divide-border rounded-xl border border-border px-4">
+                    {[
+                      ['Monthly income target', goal.data?.monthlyTargetMinorUnits ?? 0],
+                      ['Target portfolio', target],
+                      ['Productive portfolio', data.productivePortfolioMinorUnits],
+                      ['Remaining', Math.max(0, target - data.productivePortfolioMinorUnits)],
+                    ].map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="flex flex-wrap justify-between gap-2 py-3 text-xs"
+                      >
+                        <dt className="text-muted-foreground">{label}</dt>
+                        <dd className="break-all font-semibold tabular-nums">
+                          {money(Number(value))}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              </div>
+            ) : null}
             <section
               ref={scoreCard}
               className="rounded-2xl border border-brand/15 bg-brand/[0.025] p-5 sm:p-6"
@@ -848,9 +843,9 @@ function Summary({
 }>): React.JSX.Element {
   return (
     <div
-      className={`flex h-24 min-w-0 flex-col rounded-2xl border p-3 sm:h-28 sm:p-4 ${tone === 'primary' ? 'border-brand/30 bg-brand/5' : tone === 'pending' ? 'border-amber-400/30 bg-amber-50/40 dark:bg-amber-500/5' : tone === 'wallet' ? 'border-dashed bg-muted/30' : 'bg-background'}`}
+      className={`flex h-24 min-w-0 flex-col justify-center gap-2 rounded-2xl border p-3 sm:h-28 sm:p-4 ${tone === 'primary' ? 'border-brand/30 bg-brand/5' : tone === 'pending' ? 'border-amber-400/30 bg-amber-50/40 dark:bg-amber-500/5' : tone === 'wallet' ? 'border-dashed bg-muted/30' : 'bg-background'}`}
     >
-      <div className="flex min-h-8 items-start justify-between gap-2">
+      <div className="flex min-h-6 items-start justify-between gap-2">
         <p className="text-xs font-semibold leading-4 text-muted-foreground">{label}</p>
         <details className="group relative shrink-0">
           <summary
@@ -859,14 +854,14 @@ function Summary({
           >
             <IconInfoCircle className="size-4" stroke={1.8} aria-hidden="true" />
           </summary>
-          <div className="absolute right-0 top-6 z-20 w-52 rounded-lg border border-border bg-background p-3 text-xs font-normal normal-case leading-5 text-foreground shadow-lg">
+          <div className="absolute right-0 top-3 z-20 w-52 rounded-lg border border-border bg-background p-3 text-xs font-normal normal-case leading-5 text-foreground shadow-lg">
             <p>{hint}</p>
-            <p className="mt-1 break-all font-semibold tabular-nums">{money(amount)}</p>
+            <p className="break-all font-semibold tabular-nums">{money(amount)}</p>
           </div>
         </details>
       </div>
       <p
-        className="mt-auto min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold tabular-nums leading-tight sm:text-lg xl:text-[15px]"
+        className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold tabular-nums leading-tight sm:text-lg xl:text-[15px]"
         title={money(amount)}
         aria-label={`${label}: ${money(amount)}`}
       >

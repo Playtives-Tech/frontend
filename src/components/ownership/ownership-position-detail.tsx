@@ -39,6 +39,7 @@ type OwnershipPositionDetailProps = Readonly<{
   payout?: MemberMaturityPayout;
   distributions: MemberOwnershipDistribution[];
   onOwnershipUpdated: (ownership: Ownership) => void;
+  backHref?: string;
 }>;
 
 function DetailMetric({
@@ -66,6 +67,7 @@ export function OwnershipPositionDetail({
   payout,
   distributions,
   onOwnershipUpdated,
+  backHref = '/ownership',
 }: OwnershipPositionDetailProps): React.JSX.Element {
   const [additionalUnits, setAdditionalUnits] = useState(1);
   const [addingUnits, setAddingUnits] = useState(false);
@@ -99,7 +101,7 @@ export function OwnershipPositionDetail({
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 lg:px-10">
       <Link
-        href="/ownership"
+        href={backHref}
         className="inline-flex h-9 items-center gap-2 rounded-lg border bg-background px-3 text-xs font-semibold text-muted-foreground transition hover:border-brand/35 hover:text-foreground"
       >
         <ArrowLeft className="size-4" />
