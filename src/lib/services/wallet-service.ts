@@ -13,6 +13,7 @@ export type WalletSummary = Readonly<{
     lifetimeEarningsMinorUnits: number;
   }>;
   totalAvailableBalanceMinorUnits: number;
+  hasFundedWallet: boolean;
 }>;
 
 export function getWallet(): Promise<WalletSummary> {

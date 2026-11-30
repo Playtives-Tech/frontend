@@ -66,8 +66,11 @@ export function DashboardHome(): React.JSX.Element {
   const portfolioQuery = useQuery({ queryKey: ['portfolio'], queryFn: getPortfolio, enabled: !isGuest });
   const unreadNotificationCount = notificationCount.data?.count ?? 0;
   const isPending = user?.memberStatus === 'pending';
-  const hasParticipated = collectivePosition !== null || ownerships.some((ownership) => ownership.status === 'ACTIVE' || ownership.status === 'COMPLETED');
-  const needsActivation = !isGuest && user?.memberStatus !== 'active' && !hasParticipated;
+  const hasParticipated = collectivePosition !== null ||
+    ownerships.some((ownership) => ownership.status === 'ACTIVE' || ownership.status === 'COMPLETED') ||
+    Boolean(portfolioQuery.data?.positions.some((position) => position.status !== 'CANCELLED'));
+  const hasFundedWallet = wallet?.hasFundedWallet ?? Boolean(wallet?.totalAvailableBalanceMinorUnits);
+  const needsActivation = !isGuest && !hasParticipated;
   const firstName = user?.name.split(' ')[0];
   const communityDestination = isPending ? whatsappLearningCommunityUrl : whatsappTribeCommunityUrl;
   useEffect(() => {
@@ -241,7 +244,7 @@ export function DashboardHome(): React.JSX.Element {
                   <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
                     {2 +
                       Number(Boolean(verification?.canJoinOpportunity)) +
-                      Number(Boolean(wallet?.totalAvailableBalanceMinorUnits)) +
+                      Number(hasFundedWallet) +
                       Number(hasParticipated)}{' '}
                     / 5 complete
                   </span>
@@ -253,7 +256,7 @@ export function DashboardHome(): React.JSX.Element {
                   aria-valuenow={
                     2 +
                     Number(Boolean(verification?.canJoinOpportunity)) +
-                    Number(Boolean(wallet?.totalAvailableBalanceMinorUnits)) +
+                    Number(hasFundedWallet) +
                     Number(hasParticipated)
                   }
                   aria-valuemin={0}
@@ -263,7 +266,7 @@ export function DashboardHome(): React.JSX.Element {
                     true,
                     true,
                     Boolean(verification?.canJoinOpportunity),
-                    Boolean(wallet?.totalAvailableBalanceMinorUnits),
+                    hasFundedWallet,
                     hasParticipated,
                   ].map((done, index) => (
                     <span
@@ -277,7 +280,7 @@ export function DashboardHome(): React.JSX.Element {
                     ['Account', true],
                     ['Email', true],
                     ['Verify', Boolean(verification?.canJoinOpportunity)],
-                    ['Fund', Boolean(wallet?.totalAvailableBalanceMinorUnits)],
+                    ['Fund', hasFundedWallet],
                     ['Participate', hasParticipated],
                   ].map(([label, done]) => (
                     <li
