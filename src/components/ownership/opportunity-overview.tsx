@@ -12,7 +12,7 @@ import {
 } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AgreementPreview } from './agreement-preview';
 import { OpportunityExecutionTimeline } from '@/components/opportunities/opportunity-execution-timeline';
 import { OpportunityUpdates } from '@/components/opportunities/opportunity-updates';
@@ -399,7 +399,7 @@ export function OpportunityOverview({
           ) : null} */}
 
           <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-7">
-            <ContentSection title="" text={opportunity.about} />
+            <CollapsibleAbout text={opportunity.about} />
             {opportunity.transactionSummary ? <ContentSection title="Underlying transaction" text={opportunity.transactionSummary} /> : null}
             {opportunity.feeSummary ? <ContentSection title="Fees and deductions" text={opportunity.feeSummary} /> : null}
             {opportunity.riskSummary ? <ContentSection title="Material risks" text={opportunity.riskSummary} /> : null}
@@ -501,7 +501,7 @@ function closedOpportunityNotice(opportunity: Opportunity): { title: string; rea
   };
 }
 
-function AboutOpportunityModal({
+export function AboutOpportunityModal({
   opportunity,
   onClose,
 }: Readonly<{
@@ -627,6 +627,44 @@ function ContentSection({ title, text }: { title: string; text: string }): React
     <section>
       <h2 className="font-sans text-[16px] font-bold tracking-tight">{title}</h2>
       <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{text}</p>
+    </section>
+  );
+}
+
+function CollapsibleAbout({ text }: Readonly<{ text: string }>): React.JSX.Element {
+  const [expanded, setExpanded] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element) return;
+    const measure = (): void => {
+      const lineHeight = Number.parseFloat(window.getComputedStyle(element).lineHeight);
+      setCanExpand(element.scrollHeight > lineHeight * 10 + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [text, expanded]);
+
+  return (
+    <section>
+      <p ref={textRef} className={`whitespace-pre-wrap text-sm leading-6 text-muted-foreground ${expanded ? '' : 'line-clamp-[10]'}`}>
+        {text}
+      </p>
+      {canExpand ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand transition hover:opacity-75"
+        >
+          {expanded ? 'See less' : 'See more'}
+          {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+        </button>
+      ) : null}
     </section>
   );
 }

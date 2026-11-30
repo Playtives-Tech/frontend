@@ -1,6 +1,6 @@
 'use client';
 
-import { IconChartPie, IconX } from '@tabler/icons-react';
+import { IconArrowRight, IconChartPie, IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Portfolio } from '@/lib/services/portfolio-service';
 import { formatNaira } from './formatters';
@@ -65,8 +65,10 @@ export function PortfolioBreakdown({ portfolio, variant = 'default' }: { portfol
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand/30 px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/10 ${variant === 'home' ? 'min-h-10 w-full bg-background' : 'bg-brand/5'}`}>
-        <IconChartPie className="size-4" stroke={1.8} aria-hidden="true" /> Portfolio breakdown
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand/30 px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/10 ${variant === 'home' ? 'min-h-10 w-full bg-background sm:w-auto' : 'bg-brand/5'}`}>
+        {variant !== 'home' ? <IconChartPie className="size-4" stroke={1.8} aria-hidden="true" /> : null}
+        Portfolio breakdown
+        {variant === 'home' ? <IconArrowRight className="size-4" stroke={1.8} aria-hidden="true" /> : null}
       </button>
       {open ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>

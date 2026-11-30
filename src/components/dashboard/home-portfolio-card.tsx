@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { IconBriefcase, IconWallet } from '@tabler/icons-react';
+import { IconBuildingEstate, IconPlus } from '@tabler/icons-react';
 import { formatCompactNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
 import { PortfolioBreakdown } from '@/components/ownership/portfolio-breakdown';
 import type { Portfolio } from '@/lib/services/portfolio-service';
@@ -36,26 +36,27 @@ export function HomePortfolioCard({
           </p>
         </div>
       </div>
-      <div
-        className="mt-4 grid gap-2"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))' }}
-      >
-        <Link
-          href="/ownership"
-          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <IconBriefcase className="size-4" stroke={1.8} aria-hidden="true" />
-          View Portfolio
-        </Link>
-        {portfolio ? <PortfolioBreakdown portfolio={portfolio} variant="home" /> : null}
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-brand/10 pt-4">
         {canFundWallet ? (
           <Link
             href="/wallet/deposit"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-center text-xs font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-center text-xs font-semibold text-brand-foreground transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <IconWallet className="size-4 shrink-0" stroke={1.8} aria-hidden="true" />
-            Fund wallet
+            <IconPlus className="size-4 shrink-0" stroke={1.8} aria-hidden="true" />
+            Add funds
           </Link>
+        ) : null}
+        <Link
+          href="/discover"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 py-2 text-center text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <IconBuildingEstate className="size-4 text-brand" stroke={1.8} aria-hidden="true" />
+          Co-own now
+        </Link>
+        {portfolio ? (
+          <div className="ml-auto max-sm:w-full">
+            <PortfolioBreakdown portfolio={portfolio} variant="home" />
+          </div>
         ) : null}
       </div>
     </section>

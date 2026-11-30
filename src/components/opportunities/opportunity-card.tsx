@@ -136,7 +136,7 @@ function OpportunityCardDetails({
             {opportunity.title}
           </h3>
           {opportunity.interestModeEnabled && summary ? (
-            <p className={`mt-2 text-[10px] leading-4 text-muted-foreground ${catalogue ? '' : 'line-clamp-2'}`}>{summary}</p>
+            <p className={`mt-2 text-[10px] leading-4 text-muted-foreground ${catalogue ? 'line-clamp-3' : 'line-clamp-2'}`}>{summary}</p>
           ) : null}
           {opportunity.interestModeEnabled && location ? (
             <p className="mt-2 flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">

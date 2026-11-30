@@ -277,10 +277,10 @@ export function PortfolioV2(): React.JSX.Element {
                       <IconListDetails className="size-4" stroke={1.8} aria-hidden="true" />
                       See exact amounts
                     </button>
-                    <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                    {/* <p className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
                       <IconInfoCircle className="size-3.5" stroke={1.8} aria-hidden="true" />
                       Planning estimate; returns aren’t guaranteed.
-                    </p>
+                    </p> */}
                   </div>
                 </>
               ) : !goal.isPending && !goal.isError ? (

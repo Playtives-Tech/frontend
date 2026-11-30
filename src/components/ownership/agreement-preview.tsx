@@ -124,7 +124,7 @@ export function AgreementPreview({
   );
 }
 
-function MarkdownContent({ markdown }: Readonly<{ markdown: string }>): React.JSX.Element {
+export function MarkdownContent({ markdown }: Readonly<{ markdown: string }>): React.JSX.Element {
   return (
     <div className="space-y-3 text-sm leading-7 text-muted-foreground">
       {markdown.split(/\r?\n/).map((line, index) => {
