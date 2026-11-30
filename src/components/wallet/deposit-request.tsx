@@ -1,6 +1,11 @@
 'use client';
 
-import { Check, CircleAlert, Copy, Upload } from 'lucide-react';
+import {
+  IconCheck as Check,
+  IconAlertCircle as CircleAlert,
+  IconCopy as Copy,
+  IconUpload as Upload,
+} from '@tabler/icons-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BackButton } from '@/components/ui/back-button';
@@ -14,7 +19,8 @@ import {
   type DepositRequestRecord,
   type WalletFundingDetails,
 } from '@/lib/services/wallet-service';
-import { getVerificationSteps } from '@/lib/services/profile-service';
+import { getParticipationVerification } from '@/lib/services/profile-service';
+import { trackEvent } from '@/lib/product-analytics';
 
 export function DepositRequest(): React.JSX.Element {
   const [copied, setCopied] = useState(false);
@@ -25,17 +31,21 @@ export function DepositRequest(): React.JSX.Element {
   const [isStartingCardPayment, setIsStartingCardPayment] = useState(false);
   const [requests, setRequests] = useState<DepositRequestRecord[]>([]);
   const [fundingDetails, setFundingDetails] = useState<WalletFundingDetails | null>(null);
-  const [kycVerified, setKycVerified] = useState(false);
+  const [kycVerified, setKycVerified] = useState<boolean | null>(null);
 
   useEffect(() => {
     void getDepositRequests()
       .then(setRequests)
       .catch(() => undefined);
-    void getWalletFundingDetails()
-      .then(setFundingDetails)
-      .catch(() => notify.error('Wallet funding details could not be loaded.'));
-    void getVerificationSteps()
-      .then((status) => setKycVerified(status.completed === 3))
+    void getParticipationVerification()
+      .then((status) => {
+        setKycVerified(status.canFundWallet);
+        if (status.canFundWallet) {
+          void getWalletFundingDetails()
+            .then(setFundingDetails)
+            .catch(() => notify.error('Wallet funding details could not be loaded.'));
+        }
+      })
       .catch(() => setKycVerified(false));
   }, []);
 
@@ -68,6 +78,7 @@ export function DepositRequest(): React.JSX.Element {
       return;
     }
     setIsSubmitting(true);
+    trackEvent('wallet_funding_started', { source: 'bank_transfer' });
     try {
       const request = await createDepositRequest({
         amountMinorUnits: amountInNaira * 100,
@@ -76,8 +87,10 @@ export function DepositRequest(): React.JSX.Element {
       setAmount('');
       setReceipt(null);
       setRequests((current) => [request, ...current]);
+      trackEvent('wallet_funding_submitted', { source: 'bank_transfer' });
       showMilestone({ id: request._id, title: 'Deposit submitted for review', message: 'Your payment receipt was received. Your wallet will update after the deposit is verified.', actionUrl: '/wallet/activity', actionLabel: 'View activity' });
     } catch (error: unknown) {
+      trackEvent('wallet_funding_failed', { source: 'bank_transfer', reason_code: 'system_error' });
       notify.error(
         error instanceof Error ? error.message : 'Deposit request could not be submitted.',
       );
@@ -113,17 +126,16 @@ export function DepositRequest(): React.JSX.Element {
         Make an instant online deposit, or use a bank transfer and submit your receipt.
       </p>
 
-      {!kycVerified ? (
+      {kycVerified === false ? (
         <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-500/10 dark:text-amber-100">
-          <strong>Complete your KYC.</strong> Verify your BVN, NIN, and phone number to strengthen
-          your account security. You can still fund your wallet for now.{' '}
+          <strong>Verify before funding.</strong> Complete any one of the three checks—phone number, NIN, or BVN—to view our bank transfer details, fund your wallet, or join an opportunity or Wealth Collective. You can still explore the platform.{' '}
           <Link href="/profile/verification" className="font-semibold underline">
             Complete verification
           </Link>
         </div>
       ) : null}
 
-      <section className="mt-6 rounded-xl border bg-background p-5">
+      {kycVerified ? <section className="mt-6 rounded-xl border bg-background p-5">
         <p className="text-xs text-muted-foreground">Account number</p>
         <div className="mt-2 flex items-center justify-between gap-4">
           <p className="font-sans text-2xl font-semibold tracking-wider">
@@ -149,9 +161,9 @@ export function DepositRequest(): React.JSX.Element {
             <p className="mt-1 text-sm font-semibold">{fundingDetails?.accountName ?? '—'}</p>
           </div>
         </div>
-      </section>
+      </section> : null}
 
-      <form
+      {kycVerified ? <form
         onSubmit={(event) => void submit(event)}
         className="mt-5 rounded-xl border bg-background p-5"
       >
@@ -193,21 +205,18 @@ export function DepositRequest(): React.JSX.Element {
             Submit deposit request
           </ButtonLoadingContent>
         </button>
-      </form>
+      </form> : null}
 
-      <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+      {kycVerified ? <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
         Or fund online
-      </div>
+      </div> : null}
 
-      <form
+      {kycVerified ? <form
         onSubmit={(event) => void startCardPayment(event)}
         className="mt-6 overflow-hidden rounded-2xl border border-brand/20 bg-background shadow-sm"
       >
         <div className="border-b border-brand/10 bg-brand/[0.045] px-5 py-6 sm:px-6">
           <div className="flex flex-col">
-            {/* <span className="grid size-11 place-items-center rounded-xl bg-brand text-white shadow-sm">
-              <ShieldCheck className="size-5" />
-            </span> */}
             <h2 className="font-sans text-lg font-semibold">Deposit online</h2>
             <p className="max-w-lg text-[.8rem] leading-6 text-muted-foreground">
               Enter an amount to deposit securely. Your balance updates after verification.
@@ -243,7 +252,7 @@ export function DepositRequest(): React.JSX.Element {
             </ButtonLoadingContent>
           </button>
         </div>
-      </form>
+      </form> : null}
 
       <section className="mt-6 rounded-xl border bg-background p-4">
         <h2 className="font-sans text-[16px] font-semibold">Deposit history</h2>

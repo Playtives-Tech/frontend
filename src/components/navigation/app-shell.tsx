@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, LogOut, WalletCards } from 'lucide-react';
+import { IconArrowRight as ArrowRight, IconLogout2 as LogOut } from '@tabler/icons-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -11,6 +11,7 @@ import { navigationItems, sidebarNavigationItems, type NavigationItem } from './
 import { getAccessToken, isAccessTokenExpired } from '@/lib/session';
 import { getActivityLogs, type ActivityLog } from '@/lib/services/wallet-service';
 import { PageLoadingState } from '@/components/ui/loading-indicator';
+import { FinancialActivityIcon } from '@/components/wallet/financial-activity-icon';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { whatsappLearningCommunityUrl, whatsappTribeCommunityUrl } from '@/lib/community';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
@@ -43,7 +44,7 @@ function NavigationLink({
       className={cn(
         'group flex items-center gap-3 rounded-[.5rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
         compact
-          ? 'min-w-0 flex-1 flex-col gap-1 px-1 py-2 text-[9px]'
+          ? 'min-w-0 flex-1 flex-col gap-1 px-0.5 py-2 text-[8px] sm:text-[9px]'
           : 'h-12 px-3.5 text-[.85rem]',
         inverse
           ? active
@@ -57,7 +58,7 @@ function NavigationLink({
       )}
       aria-current={active ? 'page' : undefined}
     >
-      <Icon className={compact ? 'size-5' : 'size-5 shrink-0'} strokeWidth={active ? 2.5 : 2} />
+      <Icon className={compact ? 'size-6 shrink-0' : 'size-5 shrink-0'} stroke={active ? 2.2 : 1.8} />
       <span className={compact ? 'max-w-full truncate' : undefined}>{label}</span>
     </Link>
   );
@@ -72,10 +73,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
   const [inactivitySecondsRemaining, setInactivitySecondsRemaining] = useState<number | null>(null);
   const [maintenance, setMaintenance] = useState<MaintenanceStatus | null>(null);
-  const [communityPromptOpen, setCommunityPromptOpen] = useState(false);
-  const isCommunity = user?.memberStatus === 'community';
   const isPending = user?.memberStatus === 'pending';
-  const participationApproved = user?.participationAccessApproved === true;
   const isWelcomeRoute = pathname === '/welcome';
   const isNameChangeRoute = pathname === '/profile/name-change';
   const isPublicRoute =
@@ -88,19 +86,6 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     isNameChangeRoute;
   const token = getAccessToken();
   const hasValidSession = Boolean(user && token && !isAccessTokenExpired(token));
-  const restrictedPendingRoute =
-    pathname.startsWith('/ownership') ||
-    (pathname.startsWith('/wallet') &&
-      !(participationApproved && pathname.startsWith('/wallet/deposit'))) ||
-    pathname.startsWith('/profile/bank-account') ||
-    pathname.startsWith('/profile/change-password') ||
-    pathname.startsWith('/profile/name-change') ||
-    (!participationApproved && pathname.startsWith('/wallet/deposit'));
-  const suppressParticipationPrompt =
-    isWelcomeRoute ||
-    pathname.startsWith('/access-request') ||
-    pathname.startsWith('/profile/verification') ||
-    (participationApproved && pathname.startsWith('/wallet/deposit'));
   const endInactiveSession = useCallback((): void => {
     setInactivitySecondsRemaining(null);
     signOut();
@@ -148,26 +133,9 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
       if (!hasValidSession && user) signOut();
       if (!hasValidSession && !isPublicRoute) router.replace('/sign-in');
-      if (hasValidSession && isWelcomeRoute && user?.memberStatus === 'active') router.replace('/');
+      if (hasValidSession && isWelcomeRoute) router.replace('/');
       if (hasValidSession && isPublicRoute && !isNameChangeRoute)
-        router.replace(user?.memberStatus === 'community' && !user.memberIntent ? '/welcome' : '/');
-      if (
-        hasValidSession &&
-        !isPublicRoute &&
-        !isWelcomeRoute &&
-        user?.memberStatus === 'community' &&
-        !user.memberIntent
-      )
-        router.replace('/welcome');
-      if (
-        hasValidSession &&
-        !isPublicRoute &&
-        user?.memberStatus === 'community' &&
-        user.memberIntent === 'LEARN_FIRST'
-      ) {
-        signOut();
-        window.location.replace('/community-membership');
-      }
+        router.replace('/');
     };
 
     if (!hasHydrated) return;
@@ -180,35 +148,6 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     };
   }, [hasHydrated, isNameChangeRoute, isPublicRoute, isWelcomeRoute, router, signOut, user]);
 
-  useEffect(() => {
-    if (!hasHydrated || !hasValidSession || !isPending || !restrictedPendingRoute) return;
-    notify.info(
-      participationApproved
-        ? 'This feature unlocks after your first confirmed opportunity.'
-        : 'Request participation access before using this feature.',
-    );
-    router.replace('/');
-  }, [
-    hasHydrated,
-    hasValidSession,
-    isPending,
-    participationApproved,
-    restrictedPendingRoute,
-    router,
-  ]);
-
-  useEffect(() => {
-    if (!hasValidSession || !isPending || participationApproved || suppressParticipationPrompt) {
-      setCommunityPromptOpen(false);
-      return;
-    }
-    const initialTimer = window.setTimeout(() => setCommunityPromptOpen(true), 1200);
-    const timer = window.setInterval(() => setCommunityPromptOpen(true), 10 * 60 * 1000);
-    return () => {
-      window.clearTimeout(initialTimer);
-      window.clearInterval(timer);
-    };
-  }, [hasValidSession, isPending, participationApproved, suppressParticipationPrompt]);
 
   if (!hasHydrated)
     return (
@@ -245,17 +184,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
     return <>{children}</>;
   }
 
-  if (isCommunity) return <PageLoadingState label="Opening community access" />;
-
-  if (isPending && restrictedPendingRoute)
-    return <PageLoadingState label="Opening your pending member dashboard" />;
-
-  const visibleSidebarItems = isPending
-    ? sidebarNavigationItems.filter((item) => item.href !== '/ownership')
-    : sidebarNavigationItems;
-  const visibleMobileItems = isPending
-    ? navigationItems.filter((item) => item.href !== '/ownership')
-    : navigationItems;
+  const visibleSidebarItems = sidebarNavigationItems;
+  const visibleMobileItems = navigationItems;
   const whatsappDestination = isPending ? whatsappLearningCommunityUrl : whatsappTribeCommunityUrl;
 
   return (
@@ -286,7 +216,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
         </div>
       </aside>
 
-      <main className="w-full min-w-0 pb-24 pt-3 sm:pt-8 lg:ml-[calc(15rem+5vw)] lg:mr-[calc(20rem+10vw)] lg:w-auto lg:pb-8 lg:pt-0">
+      <main className="w-full min-w-0 pb-24 pt-3 sm:pt-8 lg:ml-[calc(15rem+5vw)] lg:mr-[calc(18rem+2vw)] lg:w-auto lg:pb-8 lg:pt-0">
         {children}
       </main>
 
@@ -317,17 +247,6 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
         title="Sign out of Playtives?"
         description="You will need to sign in again to access your account."
         confirmLabel="Sign out"
-      />
-      <ConfirmModal
-        open={communityPromptOpen}
-        onClose={() => setCommunityPromptOpen(false)}
-        onConfirm={() => {
-          setCommunityPromptOpen(false);
-          router.push('/access-request');
-        }}
-        title="Participation approval required"
-        description="Your pending account can browse opportunities and complete KYC, but wallet funding and participation stay locked until the Playtives team approves your request."
-        confirmLabel="Request access"
       />
       <ConfirmModal
         open={inactivitySecondsRemaining !== null}
@@ -375,17 +294,17 @@ function RecentActivityRail({ userKey }: { userKey: string | null }): React.JSX.
   const signedIn = Boolean(userKey);
 
   return (
-    <aside className="app-surface fixed inset-y-0 right-0 z-20 hidden w-80 border-l px-6 py-6 font-sans lg:block lg:w-[calc(20rem+10vw)]">
+    <aside className="app-surface fixed inset-y-0 right-0 z-20 hidden w-80 border-l px-4 py-6 font-sans lg:block lg:w-[calc(18rem+2vw)]">
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight">Recent Activities</h2>
+          <h2 className="text-sm font-bold tracking-tight">Recent Activities</h2>
           <Link
             href="/wallet/activity"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-muted px-2.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
             aria-label="View all activity"
           >
             View all
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
@@ -419,17 +338,13 @@ function ActivityRow({ item }: { item: ActivityLog }): React.JSX.Element {
       : null;
 
   return (
-    <Link href={`/wallet/activity/${item._id}`} className="flex items-center gap-3 py-4">
-      <span
-        className={`grid size-10 shrink-0 place-items-center rounded-full ${presentation.iconClass}`}
-      >
-        <WalletCards className="size-4" />
-      </span>
+    <Link href={`/wallet/activity/${item._id}`} className="flex items-center gap-2.5 py-3">
+      <FinancialActivityIcon action={item.action} className={`size-4 shrink-0 ${presentation.iconClass}`} />
       <span className="min-w-0 flex-1">
-        <strong className="block truncate font-sans text-[.8rem] font-semibold tracking-tight">
+        <strong className="block truncate font-sans text-xs font-semibold tracking-tight">
           {presentation.label}
         </strong>
-        <small className="block text-[.7rem] text-muted-foreground">
+        <small className="block text-[10px] text-muted-foreground">
           {new Date(item.createdAt).toLocaleDateString('en-NG', {
             day: 'numeric',
             month: 'short',
@@ -439,13 +354,13 @@ function ActivityRow({ item }: { item: ActivityLog }): React.JSX.Element {
       </span>
       <span className="shrink-0 text-right">
         {amount !== null ? (
-          <strong className={`block text-xs ${presentation.amountClass}`}>
+          <strong className={`block text-[11px] ${presentation.amountClass}`}>
             {presentation.prefix}
             {formatAmount(amount)}
           </strong>
         ) : null}
         {balanceAfter !== null ? (
-          <small className="block text-[11px] text-muted-foreground">
+          <small className="block text-[10px] text-muted-foreground">
             {formatAmount(balanceAfter)}
           </small>
         ) : null}
@@ -503,10 +418,10 @@ function activityPresentation(action: string): {
     label: `${label.charAt(0).toUpperCase()}${label.slice(1)}`,
     prefix: incoming ? '+ ' : outgoing ? '- ' : '',
     iconClass: incoming
-      ? 'bg-emerald-500/10 text-emerald-600'
+      ? 'text-emerald-600'
       : outgoing
-        ? 'bg-amber-500/10 text-amber-700'
-        : 'bg-brand/10 text-brand',
+        ? 'text-foreground'
+        : 'text-muted-foreground',
     amountClass: incoming ? 'text-emerald-600' : outgoing ? 'text-red-600' : 'text-brand',
   };
 }

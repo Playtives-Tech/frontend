@@ -1,15 +1,19 @@
 'use client';
 
 import {
-  ArrowLeft,
-  CalendarDays,
-  CheckCircle2,
-  Clock3,
-  RefreshCw,
-  WalletCards,
-  Minus,
-  Plus,
-} from 'lucide-react';
+  IconArrowLeft as ArrowLeft,
+  IconCalendar as CalendarDays,
+  IconCircleCheck as CheckCircle2,
+  IconClock as Clock3,
+  IconRefresh as RefreshCw,
+  IconWallet as WalletCards,
+  IconMinus as Minus,
+  IconPlus as Plus,
+  IconInfoCircle,
+  IconFileText,
+  IconDownload,
+  IconX as X,
+} from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -24,9 +28,10 @@ import {
 import { BalanceAmount } from '@/components/ui/balance-amount';
 import { formatReturnSchedule } from '@/lib/opportunities';
 import { formatNaira } from './formatters';
+import { AboutOpportunityModal } from './opportunity-overview';
+import { MarkdownContent } from './agreement-preview';
 import { notify } from '@/lib/notify';
 import { ButtonLoadingContent } from '@/components/ui/loading-indicator';
-import { OpportunityExecutionTimeline } from '@/components/opportunities/opportunity-execution-timeline';
 import { UnitQuantityInput } from './unit-quantity-input';
 
 type OwnershipPositionDetailProps = Readonly<{
@@ -34,6 +39,7 @@ type OwnershipPositionDetailProps = Readonly<{
   payout?: MemberMaturityPayout;
   distributions: MemberOwnershipDistribution[];
   onOwnershipUpdated: (ownership: Ownership) => void;
+  backHref?: string;
 }>;
 
 function DetailMetric({
@@ -61,9 +67,12 @@ export function OwnershipPositionDetail({
   payout,
   distributions,
   onOwnershipUpdated,
+  backHref = '/ownership',
 }: OwnershipPositionDetailProps): React.JSX.Element {
   const [additionalUnits, setAdditionalUnits] = useState(1);
   const [addingUnits, setAddingUnits] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [agreementOpen, setAgreementOpen] = useState(false);
   const opportunity = ownership.opportunityId;
   const completed = ownership.status === 'COMPLETED';
   const projection = getOwnershipProjection(ownership);
@@ -92,7 +101,7 @@ export function OwnershipPositionDetail({
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 lg:px-10">
       <Link
-        href="/ownership"
+        href={backHref}
         className="inline-flex h-9 items-center gap-2 rounded-lg border bg-background px-3 text-xs font-semibold text-muted-foreground transition hover:border-brand/35 hover:text-foreground"
       >
         <ArrowLeft className="size-4" />
@@ -128,6 +137,28 @@ export function OwnershipPositionDetail({
           <p className="mt-1 text-sm text-muted-foreground">
             {ownership.units} {ownership.units === 1 ? 'unit' : 'units'}
           </p>
+          {!opportunity.historicalOnly && opportunity.slug ? (
+            <div className={`mt-4 grid gap-2 ${opportunity.agreement ? 'grid-cols-2' : ''}`}>
+              <button
+                type="button"
+                onClick={() => setAboutOpen(true)}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-brand-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              >
+                <IconInfoCircle className="size-4" stroke={1.8} aria-hidden="true" />
+                About
+              </button>
+              {opportunity.agreement ? (
+                <button
+                  type="button"
+                  onClick={() => setAgreementOpen(true)}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand/25 bg-background px-3 text-sm font-semibold text-brand transition hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                >
+                  <IconFileText className="size-4" stroke={1.8} aria-hidden="true" />
+                  Agreement
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
             <DetailMetric
               label="Your contribution"
@@ -397,6 +428,31 @@ export function OwnershipPositionDetail({
           </section>
         </div>
       </section>
+      {aboutOpen ? (
+        <AboutOpportunityModal opportunity={opportunity} onClose={() => setAboutOpen(false)} />
+      ) : null}
+      {agreementOpen && opportunity.agreement ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="position-agreement-title">
+          <article className="flex h-[min(82vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border bg-background">
+            <header className="flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
+              <h2 id="position-agreement-title" className="text-lg font-semibold">Opportunity agreement</h2>
+              <button type="button" onClick={() => setAgreementOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-lg border text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-label="Close agreement">
+                <X className="size-4" />
+              </button>
+            </header>
+            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-8">
+              <MarkdownContent markdown={opportunity.agreement} />
+            </div>
+            {opportunity.agreementResourceUrl ? (
+              <footer className="border-t px-5 py-3 sm:px-6">
+                <a href={opportunity.agreementResourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:opacity-75">
+                  <IconDownload className="size-4" /> Download copy
+                </a>
+              </footer>
+            ) : null}
+          </article>
+        </div>
+      ) : null}
     </div>
   );
 }

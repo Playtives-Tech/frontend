@@ -1,14 +1,16 @@
 'use client';
 
 import {
-  ArrowRight,
-  BadgeCheck,
-  Check,
-  CheckCircle2,
-  Fingerprint,
-  KeyRound,
-  Phone,
-} from 'lucide-react';
+  IconArrowRight as ArrowRight,
+  IconCircleCheck as BadgeCheck,
+  IconCheck as Check,
+  IconCircleCheck as CheckCircle2,
+  IconFingerprint as Fingerprint,
+  IconKey as KeyRound,
+  IconPhone as Phone,
+  IconX as X,
+} from '@tabler/icons-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
 import { notify } from '@/lib/notify';
@@ -76,6 +78,7 @@ export function VerificationDashboard(): React.JSX.Element {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [resendIn, setResendIn] = useState(0);
+  const [showFirstVerificationModal, setShowFirstVerificationModal] = useState(false);
 
   useEffect(() => {
     void useProfileStore.persist.rehydrate();
@@ -99,6 +102,15 @@ export function VerificationDashboard(): React.JSX.Element {
     return () => window.clearInterval(timer);
   }, [resendIn]);
 
+  useEffect(() => {
+    if (!showFirstVerificationModal) return;
+    const onEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setShowFirstVerificationModal(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [showFirstVerificationModal]);
+
   const completed = useMemo(
     () => steps.filter((step) => verification[step.id] === 'verified').length,
     [verification],
@@ -106,6 +118,9 @@ export function VerificationDashboard(): React.JSX.Element {
   const progress = (completed / steps.length) * 100;
 
   function completeStep(step: StepId): void {
+    if (completed === 0 && verification[step] !== 'verified') {
+      setShowFirstVerificationModal(true);
+    }
     setVerificationStatus(step, 'verified');
     const nextStep = steps[steps.findIndex((item) => item.id === step) + 1];
     if (nextStep) setActiveStep(nextStep.id);
@@ -193,8 +208,8 @@ export function VerificationDashboard(): React.JSX.Element {
           Verify your identity
         </h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-          Complete all three checks to protect your account and prepare your Playtives profile for
-          verified transactions.
+          Verify your phone, NIN, and BVN separately to strengthen your account. You can continue
+          exploring Playtives while completing any remaining checks.
         </p>
       </header>
 
@@ -205,6 +220,11 @@ export function VerificationDashboard(): React.JSX.Element {
               Your progress
             </p>
             <p className="mt-1 text-sm font-semibold">{completed} of 3 steps completed</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {completed === steps.length
+                ? 'Fully verified'
+                : 'Verification in progress. You can continue exploring and participating while you complete the remaining checks.'}
+            </p>
           </div>
           <span className="text-xl font-bold text-brand">{Math.round(progress)}%</span>
         </div>
@@ -302,6 +322,60 @@ export function VerificationDashboard(): React.JSX.Element {
           )}
         </div>
       </section>
+      {showFirstVerificationModal ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowFirstVerificationModal(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="first-verification-title"
+            aria-describedby="first-verification-description"
+            className="relative max-h-[calc(100dvh-2.5rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-background px-5 pb-6 pt-14 shadow-2xl sm:px-8 sm:pb-8 sm:pt-16"
+          >
+            <button
+              type="button"
+              aria-label="Close verification message"
+              onClick={() => setShowFirstVerificationModal(false)}
+              className="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground sm:right-6 sm:top-6"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+            <h2
+              id="first-verification-title"
+              className="text-center text-lg font-semibold sm:text-xl"
+            >
+              Congratulations! Your first check is complete.
+            </h2>
+            <p
+              id="first-verification-description"
+              className="mx-auto mt-3 max-w-md text-center text-sm leading-6 text-muted-foreground"
+            >
+              You can now fund your wallet and participate in available opportunities. Complete your
+              remaining checks for full account access.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-3">
+              <Link
+                href="/discover"
+                onClick={() => setShowFirstVerificationModal(false)}
+                className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:brightness-110 sm:text-sm"
+              >
+                Co-fund or Co-own
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowFirstVerificationModal(false)}
+                className="min-h-11 min-w-0 flex-1 rounded-lg border px-3 text-xs font-semibold hover:bg-muted sm:text-sm"
+              >
+                Continue verification
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

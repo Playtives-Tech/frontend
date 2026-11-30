@@ -1,7 +1,7 @@
 /* KYC and identity verification are temporarily paused.
 'use client';
 
-import { ArrowRight, Phone } from 'lucide-react';
+import { IconArrowRight as ArrowRight, IconPhone as Phone } from '@tabler/icons-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
 import { ButtonLoadingContent } from '@/components/ui/loading-indicator';
@@ -105,7 +105,7 @@ export default function PhoneVerificationPage(): React.JSX.Element {
       <BackButton label="Verification" />
 
       <header className="mt-7">
-        <h1 className="mt-2 font-sans text-3xl font-semibold">Verify phone number</h1>
+        <h1 className="mt-2 font-sans text-2xl font-semibold sm:text-3xl">Verify phone number</h1>
         <p className="mt-3 text-muted-foreground">
           Secure your account by verifying your primary phone number.
         </p>

@@ -1,6 +1,12 @@
 'use client';
 
-import { CheckCircle2, ChevronDown, Landmark, Search, Trash2 } from 'lucide-react';
+import {
+  IconCircleCheck as CheckCircle2,
+  IconChevronDown as ChevronDown,
+  IconBuildingBank as Landmark,
+  IconSearch as Search,
+  IconTrash as Trash2,
+} from '@tabler/icons-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BackButton } from '@/components/ui/back-button';
@@ -107,7 +113,7 @@ export default function BankAccountPage(): React.JSX.Element {
   return (
     <div className="mx-auto max-w-2xl px-5 py-6 sm:px-8 lg:px-10">
       <BackButton label="Account" />
-      <h1 className="mt-6 font-sans text-2xl font-semibold">Linked bank accounts</h1>
+      <h1 className="mt-6 font-sans text-xl font-semibold sm:text-2xl">Linked bank accounts</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
         Add verified Nigerian accounts for withdrawals and payouts.
       </p>

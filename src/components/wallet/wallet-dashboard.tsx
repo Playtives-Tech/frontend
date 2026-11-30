@@ -1,29 +1,41 @@
 'use client';
 
-import { ArrowUpRight, ChevronRight, Package, Plus, TrendingUp, WalletCards } from 'lucide-react';
+import {
+  IconArrowRight, IconArrowUpRight, IconBuildingBank,
+  IconChartLine, IconPlus, IconWallet,
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { BalanceAmount } from '@/components/ui/balance-amount';
 import { formatNaira } from '@/components/ownership/formatters';
 import { useProfileStore } from '@/stores/use-profile-store';
 import { useEffect, useState } from 'react';
 import { getWallet, type WalletSummary } from '@/lib/services/wallet-service';
+import { getPortfolio, type Portfolio } from '@/lib/services/portfolio-service';
 import { listBankAccounts } from '@/lib/services/profile-service';
 import { useAuthStore } from '@/stores/use-auth-store';
+import { trackEvent } from '@/lib/product-analytics';
 
 export function WalletDashboard(): React.JSX.Element {
   const [remoteWallet, setRemoteWallet] = useState<WalletSummary | null>(null);
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [portfolioError, setPortfolioError] = useState(false);
   const [walletError, setWalletError] = useState<string | null>(null);
   const accounts = useProfileStore((state) => state.accounts);
   const setAccounts = useProfileStore((state) => state.setAccounts);
   const isCommunity = useAuthStore((state) => state.user?.memberStatus === 'community');
+  useEffect(() => { trackEvent('wallet_viewed'); }, []);
   useEffect(() => {
     void getWallet()
       .then(setRemoteWallet)
       .catch(() => setWalletError('Wallet information could not be loaded.'));
-    if (!isCommunity)
+    void getPortfolio()
+      .then(setPortfolio)
+      .catch(() => setPortfolioError(true));
+    if (!isCommunity) {
       void listBankAccounts()
         .then(setAccounts)
-        .catch(() => undefined);
+        .catch(() => undefined)
+    }
   }, [isCommunity, setAccounts]);
   const walletBalance = remoteWallet ? remoteWallet.deposit.availableBalanceMinorUnits / 100 : 0;
   const earningsBalance = remoteWallet ? remoteWallet.earnings.availableBalanceMinorUnits / 100 : 0;
@@ -33,8 +45,7 @@ export function WalletDashboard(): React.JSX.Element {
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Your money</p>
-        <h1 className="mt-1 font-sans text-xl font-semibold tracking-tight sm:text-2xl">Wallet</h1>
+        <h1 className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">Wallet</h1>
       </header>
 
       {walletError && (
@@ -43,73 +54,83 @@ export function WalletDashboard(): React.JSX.Element {
         </p>
       )}
 
-      <section className="mt-5 overflow-hidden rounded-2xl border border-brand/15 bg-background p-4 shadow-[0_18px_35px_-30px_rgba(7,82,59,0.35)] sm:mt-6 sm:p-6">
+      <section className="mt-5 min-w-0 overflow-hidden rounded-2xl border border-brand/15 bg-brand/[0.035] p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-brand">
+            <p className="text-sm font-medium text-muted-foreground">
               Available balance
             </p>
-            <div className="mt-1.5 font-sans text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              <BalanceAmount value={formatNaira(balance)} toggle />
+            <div className="mt-1 min-w-0 break-all font-sans text-[clamp(1.5rem,5vw,2.25rem)] font-semibold tracking-tight text-foreground">
+              {remoteWallet ? <BalanceAmount value={formatNaira(balance)} toggle /> : '—'}
             </div>
           </div>
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-            <WalletCards className="size-5" />
-          </span>
+          <IconWallet className="size-7 shrink-0 text-brand" stroke={1.7} aria-hidden="true" />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 divide-x divide-brand/10 border-t border-brand/10 pt-4">
-          <div className="pr-3">
+        <div className="mt-4 grid gap-3 border-t border-brand/10 pt-4 min-[420px]:grid-cols-2">
+          <div className="min-w-0">
             <p className="text-[11px] font-medium text-muted-foreground">Deposited funds</p>
-            <p className="mt-1 font-sans text-base font-semibold text-foreground sm:text-lg">
-              <BalanceAmount value={formatNaira(walletBalance)} />
+            <p className="mt-1 break-all font-sans text-sm font-semibold text-foreground sm:text-base">
+              {remoteWallet ? <BalanceAmount value={formatNaira(walletBalance)} /> : '—'}
             </p>
           </div>
-          <div className="pl-3">
+          <div className="min-w-0 min-[420px]:border-l min-[420px]:border-brand/10 min-[420px]:pl-3">
             <div className="flex items-center gap-1 text-muted-foreground">
-              <TrendingUp className="size-3.5 text-brand" />
+              <IconChartLine className="size-4 text-brand" stroke={1.8} aria-hidden="true" />
               <p className="text-[11px] font-medium">Investment returns</p>
             </div>
-            <p className="mt-1 font-sans text-base font-semibold text-foreground sm:text-lg">
-              <BalanceAmount value={formatNaira(earningsBalance)} />
+            <p className="mt-1 break-all font-sans text-sm font-semibold text-foreground sm:text-base">
+              {remoteWallet ? <BalanceAmount value={formatNaira(earningsBalance)} /> : '—'}
             </p>
           </div>
         </div>
 
-        <div className={`mt-5 grid gap-2.5 sm:gap-3 ${isCommunity ? '' : 'grid-cols-2'}`}>
-          <Link
-            href="/wallet/deposit"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-brand-foreground transition hover:brightness-110"
-          >
-            <Plus className="size-4" />
-            Deposit funds
-          </Link>
+      </section>
 
-          {!isCommunity ? (
-            <Link
-              href="/wallet/withdraw"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-brand/20 px-3 text-sm font-semibold text-brand transition hover:bg-brand/5"
-            >
-              <ArrowUpRight className="size-5" />
-              Withdraw funds
+      <section className="mt-5" aria-label="Wallet actions">
+        <div className="flex flex-col gap-2 min-[420px]:flex-row">
+          {[
+            { href: '/wallet/deposit', label: 'Fund wallet', Icon: IconPlus, primary: true },
+            ...(!isCommunity ? [{ href: '/wallet/withdraw', label: 'Withdraw funds', Icon: IconArrowUpRight, primary: false }] : []),
+          ].map(({ href, label, Icon, primary }) => (
+            <Link key={href} href={href} className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition hover:shadow-sm ${primary ? 'border-brand bg-brand text-white hover:bg-brand/90' : 'border-brand/20 bg-background text-brand hover:bg-brand/5'}`}>
+              <Icon className="size-5 shrink-0" stroke={1.8} aria-hidden="true" />
+              <span>{label}</span>
             </Link>
-          ) : null}
+          ))}
         </div>
       </section>
 
-      {/* <p className="mt-6 rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-sm leading-6 text-amber-950 dark:bg-amber-500/10 dark:text-amber-100">
-        <strong>Wallet purpose:</strong> hold funds for verified ownership transactions, receive
-        distributions, and request withdrawals.
-      </p> */}
+      <section className="mt-5" aria-labelledby="money-status-title">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 id="money-status-title" className="text-base font-semibold">Portfolio funds</h2>
+          </div>
+          <Link href="/ownership" className="shrink-0 text-xs font-semibold text-brand hover:underline">View portfolio</Link>
+        </div>
+        {portfolioError ? (
+          <p className="mt-3 rounded-xl border p-4 text-xs text-muted-foreground">Portfolio amounts are unavailable right now.</p>
+        ) : (
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {[
+              { label: 'Pending allocation', amount: portfolio?.pendingDeploymentMinorUnits },
+              { label: 'Deployed capital', amount: portfolio?.productivePortfolioMinorUnits },
+              { label: 'Pending settlement', amount: portfolio?.pendingSettlementMinorUnits },
+            ].map((item) => (
+              <div key={item.label} className="min-w-0 rounded-xl border bg-background p-3.5">
+                <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
+                <p className="mt-1 break-all text-base font-semibold">{item.amount === undefined ? '—' : <BalanceAmount value={formatNaira(item.amount / 100)} />}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {!isCommunity ? (
         <section className="mt-6 sm:mt-7">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="font-sans text-base font-semibold">Withdrawal account</h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Where your withdrawals are sent
-              </p>
             </div>
             <Link
               href="/wallet/activity"
@@ -122,18 +143,16 @@ export function WalletDashboard(): React.JSX.Element {
             href="/profile/bank-account"
             className="mt-3 flex items-center gap-3 rounded-xl border bg-background p-3.5 transition hover:border-brand/30 hover:shadow-sm"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand">
-              <Package className="size-4" />
-            </span>
+            <IconBuildingBank className="size-6 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
             <span className="min-w-0 flex-1">
               <strong className="block text-[13px]">
                 {account ? `${account.bank} · •••• ${account.last4}` : 'Add a bank account'}
               </strong>
               <small className="mt-0.5 block text-[12px] text-muted-foreground">
-                {account ? account.name : 'Set a verified withdrawal destination'}
+                {account ? account.name : 'Set up withdrawals'}
               </small>
             </span>
-            <ChevronRight className="size-4 text-muted-foreground" />
+            <IconArrowRight className="size-4 text-muted-foreground" stroke={1.8} />
           </Link>
         </section>
       ) : null}
