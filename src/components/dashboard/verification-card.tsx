@@ -42,7 +42,9 @@ export function VerificationCard(): React.JSX.Element {
             <strong className="text-sm sm:text-[1rem]">
               {isComplete
                 ? 'Identity verification complete'
-                : completed > 0 ? 'Ready to participate' : 'Verify to start participating'}
+                : completed > 0
+                  ? 'Ready to participate'
+                  : 'Verify to start participating'}
             </strong>
             <span className="rounded-full bg-brand/10 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide text-brand">
               {completed} of 3 complete
@@ -51,7 +53,9 @@ export function VerificationCard(): React.JSX.Element {
           <span className="mt-1 block text-xs leading-5 text-muted-foreground sm:text-[.75rem]">
             {isComplete
               ? 'Your BVN, NIN and phone number are marked as verified.'
-              : completed > 0 ? 'You can participate now; complete the remaining checks later to strengthen your account.' : 'Verify your phone, NIN, or BVN to become eligible for financial actions.'}
+              : completed > 0
+                ? 'You can fund your wallet and participate now. Complete the remaining checks for full account access.'
+                : 'Verify your phone, NIN, or BVN to become eligible for financial actions.'}
           </span>
         </span>
         <ArrowRight className="size-5 shrink-0 text-brand transition-transform group-hover:translate-x-1" />

@@ -8,7 +8,9 @@ import {
   IconFingerprint as Fingerprint,
   IconKey as KeyRound,
   IconPhone as Phone,
+  IconX as X,
 } from '@tabler/icons-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
 import { notify } from '@/lib/notify';
@@ -76,6 +78,7 @@ export function VerificationDashboard(): React.JSX.Element {
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [resendIn, setResendIn] = useState(0);
+  const [showFirstVerificationModal, setShowFirstVerificationModal] = useState(false);
 
   useEffect(() => {
     void useProfileStore.persist.rehydrate();
@@ -99,6 +102,15 @@ export function VerificationDashboard(): React.JSX.Element {
     return () => window.clearInterval(timer);
   }, [resendIn]);
 
+  useEffect(() => {
+    if (!showFirstVerificationModal) return;
+    const onEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setShowFirstVerificationModal(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [showFirstVerificationModal]);
+
   const completed = useMemo(
     () => steps.filter((step) => verification[step.id] === 'verified').length,
     [verification],
@@ -106,6 +118,9 @@ export function VerificationDashboard(): React.JSX.Element {
   const progress = (completed / steps.length) * 100;
 
   function completeStep(step: StepId): void {
+    if (completed === 0 && verification[step] !== 'verified') {
+      setShowFirstVerificationModal(true);
+    }
     setVerificationStatus(step, 'verified');
     const nextStep = steps[steps.findIndex((item) => item.id === step) + 1];
     if (nextStep) setActiveStep(nextStep.id);
@@ -307,6 +322,62 @@ export function VerificationDashboard(): React.JSX.Element {
           )}
         </div>
       </section>
+      {showFirstVerificationModal ? (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowFirstVerificationModal(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="first-verification-title"
+            aria-describedby="first-verification-description"
+            className="w-full max-w-md rounded-2xl bg-background p-5 shadow-2xl sm:p-7"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <span className="grid size-12 place-items-center rounded-xl bg-brand/10 text-brand">
+                <BadgeCheck className="size-7" stroke={1.8} aria-hidden="true" />
+              </span>
+              <button
+                type="button"
+                aria-label="Close verification message"
+                onClick={() => setShowFirstVerificationModal(false)}
+                className="grid size-9 place-items-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+            <h2 id="first-verification-title" className="mt-5 text-xl font-semibold">
+              Congratulations! Your first check is complete.
+            </h2>
+            <p
+              id="first-verification-description"
+              className="mt-2 text-sm leading-6 text-muted-foreground"
+            >
+              You can now fund your wallet and participate in available opportunities. Complete your
+              remaining checks for full account access.
+            </p>
+            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+              <Link
+                href="/discover"
+                onClick={() => setShowFirstVerificationModal(false)}
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:brightness-110"
+              >
+                Explore opportunities <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowFirstVerificationModal(false)}
+                className="min-h-11 flex-1 rounded-lg border px-4 text-sm font-semibold hover:bg-muted"
+              >
+                Complete verification
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
