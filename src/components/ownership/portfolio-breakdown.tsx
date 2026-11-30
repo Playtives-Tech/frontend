@@ -65,7 +65,7 @@ export function PortfolioBreakdown({ portfolio, variant = 'default' }: { portfol
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand/30 px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/10 ${variant === 'home' ? 'bg-background' : 'bg-brand/5'}`}>
+      <button type="button" onClick={() => setOpen(true)} className={`inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand/30 px-3 py-2 text-xs font-semibold text-brand hover:bg-brand/10 ${variant === 'home' ? 'min-h-10 w-full bg-background' : 'bg-brand/5'}`}>
         <IconChartPie className="size-4" stroke={1.8} aria-hidden="true" /> Portfolio breakdown
       </button>
       {open ? (

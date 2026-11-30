@@ -1,12 +1,13 @@
 import Link from 'next/link';
-import { IconBriefcase } from '@tabler/icons-react';
+import { IconBriefcase, IconWallet } from '@tabler/icons-react';
 import { formatCompactNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
 import { PortfolioBreakdown } from '@/components/ownership/portfolio-breakdown';
 import type { Portfolio } from '@/lib/services/portfolio-service';
 
 export function HomePortfolioCard({
   portfolio,
-}: Readonly<{ portfolio: Portfolio | null }>): React.JSX.Element {
+  canFundWallet,
+}: Readonly<{ portfolio: Portfolio | null; canFundWallet: boolean }>): React.JSX.Element {
   return (
     <section className="rounded-2xl border border-brand/15 bg-background p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -35,15 +36,27 @@ export function HomePortfolioCard({
           </p>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div
+        className="mt-4 grid gap-2"
+        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))' }}
+      >
         <Link
           href="/ownership"
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <IconBriefcase className="size-4" stroke={1.8} aria-hidden="true" />
           View Portfolio
         </Link>
         {portfolio ? <PortfolioBreakdown portfolio={portfolio} variant="home" /> : null}
+        {canFundWallet ? (
+          <Link
+            href="/wallet/deposit"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-brand/30 bg-brand/5 px-3 py-2 text-center text-xs font-semibold text-brand transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <IconWallet className="size-4 shrink-0" stroke={1.8} aria-hidden="true" />
+            Fund wallet
+          </Link>
+        ) : null}
       </div>
     </section>
   );

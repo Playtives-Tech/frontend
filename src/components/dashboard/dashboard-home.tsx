@@ -166,25 +166,6 @@ export function DashboardHome(): React.JSX.Element {
       {!isGuest ? (
         <section className="mt-6 sm:mt-7">
           <VerificationCard />
-          {verification?.canFundWallet ? (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-brand/20 bg-brand/[0.04] p-3 sm:px-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-                <IconWallet className="size-5" stroke={1.8} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="text-sm font-semibold">Wallet funding unlocked</h2>
-                <p className="text-xs text-muted-foreground">
-                  You can fund your wallet and participate in available opportunities.
-                </p>
-              </div>
-              <Link
-                href="/wallet/deposit"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:brightness-110"
-              >
-                Fund wallet <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -380,7 +361,10 @@ export function DashboardHome(): React.JSX.Element {
             </div>
           </section>
         ) : (
-          <HomePortfolioCard portfolio={portfolioQuery.data ?? null} />
+          <HomePortfolioCard
+            portfolio={portfolioQuery.data ?? null}
+            canFundWallet={verification?.canFundWallet ?? false}
+          />
         )}
       </div>
 
