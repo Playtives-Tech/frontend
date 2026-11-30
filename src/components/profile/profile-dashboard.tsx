@@ -259,7 +259,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
         <h2 className="pt-4 text-base font-semibold">Personal details</h2>
         <Link
           href="/profile/verification"
-          className="flex items-center gap-3 border-b py-4 transition hover:text-brand"
+          className="flex items-center gap-3 border-b border-border/40 py-4 transition hover:text-brand"
         >
           <ProfileIcon icon={IdentityIcon} />
           <span className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
         </Link>
 
         {isRestricted ? (
-          <section className="border-b py-4">
+          <section className="border-b border-border/40 py-4">
             <h2 className="font-sans text-sm font-semibold">Full account tools are locked</h2>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               Some account tools unlock after your first confirmed opportunity or Collective
@@ -289,7 +289,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
         ) : null}
 
         {!isRestricted ? (
-          <section className="border-b py-4">
+          <section className="border-b border-border/40 py-4">
             <div className="flex flex-wrap items-start gap-3">
               <ProfileIcon icon={FilePenLine} />
               <div className="min-w-0 flex-1">
@@ -450,9 +450,9 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
           title="Identity and verification"
           description="Submit and track your identity verification"
         /> */}
-        <div className="divide-y">
+        <div className="divide-y divide-border/40">
           {!isRestricted ? (
-            <section className="divide-y">
+            <section className="divide-y divide-border/40">
               <Link
                 href="/profile/change-password"
                 className="flex items-center gap-3 py-3 transition hover:text-brand"
@@ -482,7 +482,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             </section>
           ) : null}
 
-          <section className="divide-y">
+          <section className="divide-y divide-border/40">
             <div className="flex items-center gap-3 py-3">
               <ProfileIcon icon={Mail} />
               <span className="min-w-0 flex-1">
@@ -530,7 +530,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
 
       <section className="mt-5 overflow-hidden rounded-2xl border bg-background px-4 sm:px-5">
         <h2 className="pt-4 text-base font-semibold">Preferences &amp; access</h2>
-        <div className="mt-2 divide-y">
+        <div className="mt-2 divide-y divide-border/40">
           <section>
             <div className="flex items-center gap-3 py-3">
               <ProfileIcon icon={Moon} />
@@ -545,7 +545,7 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
           </section>
 
           <section>
-            <div className="divide-y">
+            <div className="divide-y divide-border/40">
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3">
                 <span className="flex min-w-0 items-start gap-3">
                   <ProfileIcon icon={LogOut} />
@@ -773,7 +773,10 @@ function ProfileLink({
   description: string;
 }>): React.JSX.Element {
   return (
-    <Link href={href} className="flex items-center gap-3 border-b py-3 transition hover:text-brand">
+    <Link
+      href={href}
+      className="flex items-center gap-3 border-b border-border/40 py-3 transition hover:text-brand"
+    >
       <ProfileIcon icon={Icon} />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-medium">{title}</span>

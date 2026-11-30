@@ -7,6 +7,7 @@ import {
   getOpportunities,
   isInterestOpportunityOpen,
   isPlaytivesCollective,
+  opportunitySector,
   subscribeToOpportunityChanges,
   type Opportunity,
 } from '@/lib/opportunities';
@@ -51,7 +52,7 @@ export function OpportunityCatalogue(): React.JSX.Element {
     return () => window.clearTimeout(timer);
   }, [query]);
   const opportunitySectors = useMemo(
-    () => ['All', ...new Set(opportunities.map((item) => item.category))],
+    () => ['All', ...new Set(opportunities.map(opportunitySector).filter((value): value is string => Boolean(value)))],
     [opportunities],
   );
   const activeFilterCount = Number(sector !== 'All') + Number(structure !== 'All') + Number(sort !== 'NEWEST');
@@ -71,7 +72,7 @@ export function OpportunityCatalogue(): React.JSX.Element {
             : availability === 'OPEN'
               ? opportunity.memberStatus ? opportunity.memberStatus === 'OPEN' : opportunity.acquisitionStatus === 'OPEN'
               : opportunity.memberStatus ? opportunity.memberStatus !== 'OPEN' && opportunity.memberStatus !== 'COMPLETED' : opportunity.acquisitionStatus !== 'OPEN')) &&
-        (sector === 'All' || opportunity.category === sector) &&
+        (sector === 'All' || opportunitySector(opportunity) === sector) &&
         (structure === 'All' || opportunity.opportunityStructure === structure) &&
         (!normalizedQuery ||
           `${opportunity.title} ${opportunity.summary} ${opportunity.location}`

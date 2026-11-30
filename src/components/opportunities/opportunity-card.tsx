@@ -8,6 +8,7 @@ import {
   formatOpportunityTerm,
   isInterestOpportunityOpen,
   isPlaytivesCollective,
+  opportunitySector,
   type Opportunity,
 } from '@/lib/opportunities';
 
@@ -122,15 +123,14 @@ function OpportunityCardDetails({
   const fundedPercent = opportunity.totalUnits > 0
     ? Math.min(100, Math.max(0, ((opportunity.totalUnits - opportunity.availableUnits) / opportunity.totalUnits) * 100))
     : null;
+  const sector = opportunitySector(opportunity);
 
   if (compact) {
     return (
       <div className={`flex h-full min-h-0 flex-col ${catalogue ? 'justify-between' : ''}`}>
         <div className="min-w-0">
-          <p className="inline-block max-w-full truncate rounded-md border border-brand/15 bg-brand/[0.035] px-1.5 py-0.5 text-[8px] font-semibold uppercase leading-3 tracking-wide text-brand">
-            {opportunity.category} · {structureLabel(opportunity)}
-          </p>
-          <h3 className={`mt-1 line-clamp-2 font-sans font-semibold tracking-normal ${catalogue ? 'text-xs leading-4' : 'text-sm leading-5'}`}>
+          {sector ? <p className="inline-block max-w-full truncate rounded-md border border-brand/15 bg-brand/[0.035] px-1.5 py-0.5 text-[8px] font-semibold uppercase leading-3 tracking-wide text-brand">{sector}</p> : null}
+          <h3 className={`${sector ? 'mt-1 ' : ''}line-clamp-2 font-sans font-semibold tracking-normal ${catalogue ? 'text-xs leading-4' : 'text-sm leading-5'}`}>
             {opportunity.title}
           </h3>
         </div>
@@ -164,12 +164,8 @@ function OpportunityCardDetails({
 
   return (
     <>
-      <div className="h-4">
-        <p className="flex items-center gap-1 text-[9px] font-medium text-muted-foreground">
-          {opportunity.category} · {structureLabel(opportunity)}
-        </p>
-      </div>
-      <h3 className="mt-1 line-clamp-2 font-sans text-sm font-semibold leading-5 tracking-normal">
+      {sector ? <p className="truncate text-[9px] font-medium uppercase tracking-wide text-muted-foreground">{sector}</p> : null}
+      <h3 className={`${sector ? 'mt-1 ' : ''}line-clamp-2 font-sans text-sm font-semibold leading-5 tracking-normal`}>
         {opportunity.title}
       </h3>
       <div className="line-clamp-1 pt-1">
@@ -216,10 +212,4 @@ function formatCompactNaira(minorUnits: number): string {
 
 function compactNumber(value: number): string {
   return value % 1 === 0 ? String(value) : value.toFixed(1).replace(/\.0$/, '');
-}
-
-function structureLabel(opportunity: Opportunity): string {
-  if (opportunity.opportunityStructure === 'CO_FUNDING') return 'CO-FUND';
-  if (opportunity.opportunityStructure === 'FULL_OWNERSHIP') return 'OWN';
-  return 'CO-OWN';
 }

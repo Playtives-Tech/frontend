@@ -164,6 +164,12 @@ export function DashboardHome(): React.JSX.Element {
       </header>
 
       {!isGuest ? (
+        <section className="mt-6 sm:mt-7">
+          <VerificationCard />
+        </section>
+      ) : null}
+
+      {!isGuest ? (
         <WealthGoalCard
           memberId={user.id}
           isActiveMember={user.memberStatus === 'active'}
@@ -358,12 +364,6 @@ export function DashboardHome(): React.JSX.Element {
           <HomePortfolioCard portfolio={portfolioQuery.data ?? null} />
         )}
       </div>
-
-      {!isGuest ? (
-        <section className="mt-6 sm:mt-7">
-          <VerificationCard />
-        </section>
-      ) : null}
 
       <FeaturedOpportunities />
 

@@ -195,6 +195,11 @@ export function isPlaytivesCollective(opportunity: Opportunity): boolean {
   );
 }
 
+export function opportunitySector(opportunity: Opportunity): string | null {
+  if (isPlaytivesCollective(opportunity)) return null;
+  return opportunity.category?.trim() || null;
+}
+
 export function isInterestOpportunityOpen(opportunity: Opportunity, now = new Date()): boolean {
   if (!isPlaytivesCollective(opportunity)) return opportunity.status === 'INTEREST_OPEN';
 
