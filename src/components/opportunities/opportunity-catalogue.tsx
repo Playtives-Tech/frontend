@@ -56,6 +56,30 @@ export function OpportunityCatalogue(): React.JSX.Element {
     [opportunities],
   );
   const activeFilterCount = Number(sector !== 'All') + Number(structure !== 'All') + Number(sort !== 'NEWEST');
+  const hasResultFilters = Boolean(query.trim()) || sector !== 'All' || structure !== 'All';
+  const emptyCopy = hasResultFilters
+    ? {
+        title: 'Nothing matches your search',
+        description: 'Try another search or clear your filters to see more opportunities.',
+      }
+    : {
+        OPEN: {
+          title: 'No open opportunities right now',
+          description: 'New opportunities will appear here when they are ready to join.',
+        },
+        CLOSED: {
+          title: 'No fully funded or closed opportunities yet',
+          description: 'Offers that fill up or close will appear here.',
+        },
+        COMPLETED: {
+          title: 'No completed opportunities yet',
+          description: 'Opportunities that have finished will appear here.',
+        },
+        ALL: {
+          title: 'No opportunities available yet',
+          description: 'Check back for co-owning, co-funding, and Collective opportunities.',
+        },
+      }[availability];
   const visibleOpportunities = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const filtered = opportunities.filter(
@@ -208,24 +232,35 @@ export function OpportunityCatalogue(): React.JSX.Element {
         </div>
       ) : (
         <section className="mt-4 rounded-2xl border border-dashed border-border bg-surface/50 px-5 py-8 text-center">
-          <h3 className="font-sans text-sm font-semibold">
-            {query.trim() || activeFilterCount > 0 ? 'No matching opportunities' : 'No opportunities for now'}
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {query.trim() || activeFilterCount > 0 ? 'Try a different search or filter.' : 'More is coming your way.'}
-          </p>
+          <h3 className="font-sans text-sm font-semibold">{emptyCopy.title}</h3>
+          <p className="mt-1 text-xs text-muted-foreground">{emptyCopy.description}</p>
         </section>
       )}
       {!loading && !error ? <OpportunityPagination label="Opportunity pages" page={currentPage} pageCount={pageCount} onChange={setPage} /> : null}
-      {!loading && !error && interestOpportunities.length > 0 ? (
+      {!loading && !error && separateInterests ? (
         <section className="mt-7" aria-labelledby="interest-opportunities-heading">
           <h2 id="interest-opportunities-heading" className="flex items-center gap-1.5 text-sm font-semibold text-foreground"><IconBookmark className="size-4 text-brand" stroke={1.8} aria-hidden="true" />Interests</h2>
-          <div className="mt-3 grid grid-cols-2 items-stretch gap-2 sm:gap-3 lg:grid-cols-3">
-            {pageInterests.map((opportunity) => (
-              <OpportunityCard key={opportunity.slug} opportunity={opportunity} variant="catalogue" />
-            ))}
-          </div>
-          <OpportunityPagination label="Interest pages" page={currentInterestPage} pageCount={interestPageCount} onChange={setInterestPage} />
+          {interestOpportunities.length > 0 ? (
+            <>
+              <div className="mt-3 grid grid-cols-2 items-stretch gap-2 sm:gap-3 lg:grid-cols-3">
+                {pageInterests.map((opportunity) => (
+                  <OpportunityCard key={opportunity.slug} opportunity={opportunity} variant="catalogue" />
+                ))}
+              </div>
+              <OpportunityPagination label="Interest pages" page={currentInterestPage} pageCount={interestPageCount} onChange={setInterestPage} />
+            </>
+          ) : (
+            <div className="mt-3 rounded-2xl border border-dashed border-border bg-surface/50 px-5 py-7 text-center">
+              <h3 className="font-sans text-sm font-semibold">
+                {hasResultFilters ? 'No interests match your search' : 'No interests to register right now'}
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {hasResultFilters
+                  ? 'Try another search or clear your filters to see available interests.'
+                  : 'When new ideas open for feedback, you can register your interest here.'}
+              </p>
+            </div>
+          )}
         </section>
       ) : null}
     </div>

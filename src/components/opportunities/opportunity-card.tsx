@@ -46,11 +46,11 @@ function CompactOpportunityCard({ opportunity, fluid = false }: { opportunity: O
     <Link
       href={opportunityHref(opportunity)}
       onClick={() => trackEvent('opportunity_card_clicked', { opportunity_id: opportunity._id, sector: opportunity.category, product_type: opportunity.opportunityStructure })}
-      className={`group flex shrink-0 flex-col overflow-hidden rounded-xl border border-border/80 bg-background shadow-sm transition-colors hover:border-brand/30 ${fluid ? 'h-[17rem] w-full min-w-0 sm:h-[15.5rem]' : 'h-[17rem] w-[14.125rem]'}`}
+      className={`group flex shrink-0 flex-col overflow-hidden rounded-xl border border-border/80 bg-background shadow-sm transition-colors hover:border-brand/30 ${fluid ? 'h-full min-h-[17rem] w-full min-w-0' : 'h-[17rem] w-[14.125rem]'}`}
     >
       <OpportunityCardImage opportunity={opportunity} sizes={fluid ? '(min-width: 1024px) 22vw, 45vw' : '(min-width: 1024px) 16vw, 60vw'} compact catalogue={fluid} />
 
-      <div className={`flex min-h-0 flex-1 flex-col px-3 pt-2 ${fluid ? 'pb-2' : 'pb-3'}`}>
+      <div className={`flex flex-1 flex-col px-3 pt-2 ${fluid ? 'pb-3' : 'min-h-0 pb-3'}`}>
         <OpportunityCardDetails opportunity={opportunity} compact catalogue={fluid} />
       </div>
     </Link>
@@ -76,7 +76,7 @@ function OpportunityCardImage({
   const statusLabel = opportunity.memberStatus?.replaceAll('_', ' ') ?? opportunity.acquisitionStatus.replaceAll('_', ' ');
 
   return (
-    <div className={`relative shrink-0 overflow-hidden bg-muted ${catalogue ? 'h-[40%] sm:h-[45%]' : compact ? 'h-[45%]' : 'h-32'}`}>
+    <div className={`relative shrink-0 overflow-hidden bg-muted ${catalogue ? 'h-28 sm:h-32' : compact ? 'h-[45%]' : 'h-32'}`}>
       {opportunity.imageUrl ? (
         <Image
           src={opportunity.imageUrl}
@@ -129,23 +129,23 @@ function OpportunityCardDetails({
 
   if (compact) {
     return (
-      <div className={`flex h-full min-h-0 flex-col ${catalogue ? 'justify-between' : ''}`}>
+      <div className={`flex flex-col ${catalogue ? 'flex-1' : 'h-full min-h-0'}`}>
         <div className="min-w-0">
           {sector ? <p className="inline-block max-w-full truncate rounded-md border border-brand/15 bg-brand/[0.035] px-1.5 py-0.5 text-[8px] font-semibold uppercase leading-3 tracking-wide text-brand">{sector}</p> : null}
-          <h3 className={`${sector ? 'mt-1 ' : ''}line-clamp-2 font-sans font-semibold tracking-normal ${catalogue ? 'text-xs leading-4' : 'text-sm leading-5'}`}>
+          <h3 className={`${sector ? 'mt-1 ' : ''}${catalogue ? '' : 'line-clamp-2 '}font-sans font-semibold tracking-normal ${catalogue ? 'text-xs leading-4' : 'text-sm leading-5'}`}>
             {opportunity.title}
           </h3>
           {opportunity.interestModeEnabled && summary ? (
-            <p className="mt-2 line-clamp-2 text-[10px] leading-4 text-muted-foreground">{summary}</p>
+            <p className={`mt-2 text-[10px] leading-4 text-muted-foreground ${catalogue ? '' : 'line-clamp-2'}`}>{summary}</p>
           ) : null}
           {opportunity.interestModeEnabled && location ? (
             <p className="mt-2 flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
               <IconMapPin className="size-3.5 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
-              <span className="truncate">{location}</span>
+              <span className={catalogue ? 'min-w-0 break-words' : 'truncate'}>{location}</span>
             </p>
           ) : null}
         </div>
-        <div className="min-w-0">
+        <div className={`min-w-0 ${catalogue ? 'mt-auto pt-3' : ''}`}>
           <p className={`line-clamp-2 font-semibold leading-4 text-brand ${catalogue ? 'text-[9px]' : 'text-[10px]'}`}>
             {catalogue && isInterestOpen && isPlaytivesCollective(opportunity) ? (
               <span className="inline-flex min-h-7 items-center rounded-lg bg-brand px-3 text-[9px] font-semibold text-brand-foreground">Join now</span>
