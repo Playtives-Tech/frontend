@@ -363,7 +363,7 @@ export function VerificationDashboard(): React.JSX.Element {
                 onClick={() => setShowFirstVerificationModal(false)}
                 className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:brightness-110 sm:text-sm"
               >
-                Co-fund/co-own opportunities
+                Co-fund or Co-own
               </Link>
               <button
                 type="button"

@@ -174,13 +174,13 @@ export function WealthGoalCard({
               </p>
             </div>
             {rawProgress !== null ? (
-              <div className="mt-3">
-                <div className="flex items-center justify-between gap-3">
+              <div className="">
+                {/* <div className="flex items-center justify-between gap-3">
                   <p className="text-xs font-medium text-muted-foreground">Portfolio progress</p>
                   <span className="shrink-0 text-sm font-bold tabular-nums text-brand">
                     {progressLabel}
                   </span>
-                </div>
+                </div> */}
                 <p className="mt-1 break-words text-sm font-semibold tabular-nums text-foreground">
                   {formatNaira((productivePortfolioMinorUnits ?? 0) / 100)}{' '}
                   <span className="font-normal text-muted-foreground">

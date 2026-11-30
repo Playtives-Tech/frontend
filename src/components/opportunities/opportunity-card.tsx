@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { IconArrowRight, IconChartPie, IconClock } from '@tabler/icons-react';
+import { IconArrowRight, IconChartPie, IconClock, IconMapPin } from '@tabler/icons-react';
 import { trackEvent } from '@/lib/product-analytics';
 import {
   formatProjectedReturnRate,
@@ -124,6 +124,8 @@ function OpportunityCardDetails({
     ? Math.min(100, Math.max(0, ((opportunity.totalUnits - opportunity.availableUnits) / opportunity.totalUnits) * 100))
     : null;
   const sector = opportunitySector(opportunity);
+  const summary = opportunity.summary?.trim();
+  const location = opportunity.location?.trim();
 
   if (compact) {
     return (
@@ -133,6 +135,15 @@ function OpportunityCardDetails({
           <h3 className={`${sector ? 'mt-1 ' : ''}line-clamp-2 font-sans font-semibold tracking-normal ${catalogue ? 'text-xs leading-4' : 'text-sm leading-5'}`}>
             {opportunity.title}
           </h3>
+          {opportunity.interestModeEnabled && summary ? (
+            <p className="mt-2 line-clamp-2 text-[10px] leading-4 text-muted-foreground">{summary}</p>
+          ) : null}
+          {opportunity.interestModeEnabled && location ? (
+            <p className="mt-2 flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground">
+              <IconMapPin className="size-3.5 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
+              <span className="truncate">{location}</span>
+            </p>
+          ) : null}
         </div>
         <div className="min-w-0">
           <p className={`line-clamp-2 font-semibold leading-4 text-brand ${catalogue ? 'text-[9px]' : 'text-[10px]'}`}>
