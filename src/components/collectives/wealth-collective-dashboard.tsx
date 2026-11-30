@@ -245,7 +245,7 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-white/70">
                 Introducing the Collective
               </p>
-              <h1 className="mt-4 max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">
+              <h1 className="mt-4 max-w-2xl text-2xl font-semibold leading-tight sm:text-4xl">
                 The Playtives Wealth Collective
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-6 text-white/80 sm:text-[.85rem]">
@@ -272,7 +272,7 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
               </div>
             </header>
             <section aria-label="Key programme metrics">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 <ProgrammeMetric
                   icon={TrendingUp}
                   label="Projected target*"
@@ -323,7 +323,7 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
                 How it works
               </p>
-              <h2 className="mt-1 text-xl font-semibold">A simple way to build consistently</h2>
+              <h2 className="mt-1 text-lg font-semibold sm:text-xl">A simple way to build consistently</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <IntroductionFeature
                   number="1"
@@ -1658,9 +1658,9 @@ function ProgrammeMetric({
   value,
 }: Readonly<{ icon: TablerIcon; label: string; value: string }>): React.JSX.Element {
   return (
-    <article className="min-w-0 rounded-2xl border border-brand/30 bg-brand/[0.12] p-2 shadow-[0_10px_30px_rgb(8_68_49_/_0.04)] sm:p-3">
+    <article className="min-w-0 rounded-2xl border border-brand/30 bg-brand/[0.12] p-3 shadow-[0_10px_30px_rgb(8_68_49_/_0.04)]">
       <Icon aria-hidden="true" className="size-5 text-brand" />
-      <p className="mt-3 whitespace-nowrap text-base font-semibold leading-tight tracking-tight text-brand sm:text-[.9rem]">
+      <p className="mt-3 break-words text-sm font-semibold leading-tight tracking-tight text-brand sm:text-[.9rem]">
         {value}
       </p>
       <p className="mt-1 text-xs leading-4 text-muted-foreground">{label}</p>

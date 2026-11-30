@@ -1,6 +1,6 @@
 'use client';
 
-import { IconArrowRight as ArrowRight, IconKey as KeyRound } from '@tabler/icons-react';
+import { IconArrowRight as ArrowRight } from '@tabler/icons-react';
 import { type FormEvent, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
 import { ButtonLoadingContent } from '@/components/ui/loading-indicator';
@@ -57,7 +57,7 @@ export default function ChangePasswordPage(): React.JSX.Element {
       <BackButton label="Account" />
 
       <header className="mt-6">
-        <h1 className="mt-2 font-sans text-2xl font-semibold">Change password</h1>
+        <h1 className="mt-2 font-sans text-xl font-semibold sm:text-2xl">Change password</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
           Ensure your account is using a long, random password to stay secure.
         </p>

@@ -169,7 +169,7 @@ export function WealthGoalCard({
           <>
             <div className="mt-5">
               <p className="text-xs font-medium text-muted-foreground">Monthly income target</p>
-              <p className="mt-1 break-words font-sans text-[clamp(1.4rem,3vw,1.9rem)] font-bold tabular-nums tracking-tight text-foreground">
+              <p className="mt-1 break-words font-sans text-[clamp(1.3rem,3vw,1.9rem)] font-bold tabular-nums tracking-tight text-foreground">
                 {formatNaira(goal.monthlyTargetMinorUnits / 100)}
               </p>
             </div>

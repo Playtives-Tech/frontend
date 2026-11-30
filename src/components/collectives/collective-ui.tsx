@@ -71,7 +71,7 @@ export function CollectiveDetailLayout({
           {/* <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
             Playtives Wealth Collective
           </p> */}
-          <h1 className="mt-2 text-2xl font-semibold sm:text-2xl">{title}</h1>
+          <h1 className="mt-2 text-xl font-semibold sm:text-2xl">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </header>
         {children}

@@ -16,6 +16,7 @@ import {
 } from '@/lib/services/ownership-service';
 import { cn } from '@/lib/utils';
 import { BalanceAmount } from '@/components/ui/balance-amount';
+import { HorizontalScrollCues } from '@/components/ui/horizontal-scroll-cues';
 import { formatReturnSchedule } from '@/lib/opportunities';
 import { opportunityInterestService, type OpportunityInterest } from '@/lib/opportunities';
 import { formatNaira } from './formatters';
@@ -222,7 +223,7 @@ export function OwnershipDashboard(): React.JSX.Element {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
       <header>
-        <h1 className="sm:text-2.5xl font-sans text-2xl font-semibold tracking-tight">
+        <h1 className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">
           My portfolio
         </h1>
         <p className="font-sans text-[14px] text-muted-foreground">
@@ -233,7 +234,7 @@ export function OwnershipDashboard(): React.JSX.Element {
         <p className="font-sans text-sm font-semibold uppercase tracking-[0.16em] text-brand-foreground/70">
           Total portfolio value
         </p>
-        <div className="mt-3 font-sans text-2xl font-semibold sm:text-3xl">
+        <div className="mt-3 font-sans text-xl font-semibold sm:text-3xl">
           <BalanceAmount value={formatNaira(currentTotal / 100)} toggle />
         </div>
         <p className="mt-3 text-[13px] text-brand-foreground/75">
@@ -250,7 +251,7 @@ export function OwnershipDashboard(): React.JSX.Element {
         </div>
       </section>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+        <HorizontalScrollCues className="scrollbar-none flex gap-2 overflow-x-auto pb-1" ariaLabel="Portfolio filters">
           {tabs.map(({ value, label }) => (
             <button
               key={value}
@@ -266,7 +267,7 @@ export function OwnershipDashboard(): React.JSX.Element {
               {label}
             </button>
           ))}
-        </div>
+        </HorizontalScrollCues>
         <label className="flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-muted-foreground sm:px-4">
           <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />
           <span>Type</span>

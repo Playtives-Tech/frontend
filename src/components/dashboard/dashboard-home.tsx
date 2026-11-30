@@ -5,10 +5,9 @@ import {
   IconArrowUpRight as ArrowUpRight,
   IconBell as Bell,
   IconCircleCheck as CheckCircle2,
-  IconNews as Newspaper,
-  IconUsersGroup as UsersRound,
 } from '@tabler/icons-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { FeaturedOpportunities } from '@/components/dashboard/featured-opportunities';
 import { VerificationCard } from '@/components/dashboard/verification-card';
@@ -30,7 +29,6 @@ import { FinancialActivityIcon } from '@/components/wallet/financial-activity-ic
 import { IconWallet } from '@tabler/icons-react';
 import { formatNaira } from '@/components/ownership/formatters';
 import { useEffect, useState } from 'react';
-import { blogService, type BlogPost } from '@/lib/services/blog-service';
 import { getCurrentUser } from '@/lib/services/registration-service';
 import {
   getCollectiveDashboard,
@@ -103,7 +101,7 @@ export function DashboardHome(): React.JSX.Element {
     void getActivityLogs()
       .then((items) => setActivity(items.slice(0, 4)))
       .catch(() => setActivity([]));
-  }, [isGuest]);
+  }, [isGuest, updateUser]);
   useEffect(() => {
     if (isGuest || !isPending) return;
     let cancelled = false;
@@ -131,9 +129,11 @@ export function DashboardHome(): React.JSX.Element {
     <div className="w-full px-4 py-4 sm:px-8 lg:py-6">
       <header className="flex items-start justify-between gap-5">
         <div>
-          <img
+          <Image
             src="/playtives-logo-mark.png"
             alt="Playtives logo mark"
+            width={24}
+            height={24}
             className="h-6 w-6 object-contain"
           />
           <h1 className="mt-3 font-sans text-[1.1rem] font-bold leading-8 tracking-normal text-foreground sm:text-[1.3rem]">
@@ -367,8 +367,6 @@ export function DashboardHome(): React.JSX.Element {
 
       <FeaturedOpportunities />
 
-      <MobileBlogPreview />
-
       <section className="mt-6 lg:hidden">
         <div className="flex items-center justify-between gap-4">
           <h2 className="text-base font-semibold tracking-tight">Recent activities</h2>
@@ -421,75 +419,6 @@ export function DashboardHome(): React.JSX.Element {
         </div>
       </section>
     </div>
-  );
-}
-
-function MobileBlogPreview(): React.JSX.Element | null {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-
-  useEffect(() => {
-    void blogService
-      .list(1)
-      .then((data) => setPosts(data.items.slice(0, 2)))
-      .catch(() => setPosts([]));
-  }, []);
-
-  if (posts.length === 0) return null;
-
-  return (
-    <section className="mt-7 lg:hidden">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Newspaper className="size-4 text-brand" />
-          <h2 className="text-base font-semibold tracking-tight">Latest insights</h2>
-        </div>
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-brand"
-        >
-          View all
-          <ArrowRight className="size-3.5" />
-        </Link>
-      </div>
-      <div className="mt-3 grid gap-3">
-        {posts.map((post) => (
-          <Link
-            key={post._id}
-            href={`/blog/${post.slug}`}
-            className="flex gap-3 rounded-xl border bg-background p-3 transition hover:border-brand/35"
-          >
-            <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand/5 text-brand">
-              {post.coverImageUrl ? (
-                <img src={post.coverImageUrl} alt="" className="size-full object-cover" />
-              ) : (
-                <Newspaper className="size-6" stroke={1.6} aria-hidden="true" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-brand">
-                {post.category}
-              </p>
-              <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-5">{post.title}</h3>
-              {post.excerpt ? (
-                <p className="mt-1 line-clamp-2 text-xs leading-4 text-muted-foreground">{post.excerpt}</p>
-              ) : null}
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                {new Date(post.publishedAt).toLocaleDateString('en-NG', {
-                  day: 'numeric',
-                  month: 'short',
-                })}{' '}
-                ·{' '}
-                {new Date(post.publishedAt).toLocaleTimeString('en-NG', {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                  hour12: true,
-                })}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }
 

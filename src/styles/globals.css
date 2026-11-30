@@ -61,6 +61,23 @@
     display: none;
   }
 
+  @media (max-width: 639px) {
+    .scroll-cue-left {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 2.25rem);
+      mask-image: linear-gradient(to right, transparent, black 2.25rem);
+    }
+
+    .scroll-cue-right {
+      -webkit-mask-image: linear-gradient(to left, transparent, black 2.25rem);
+      mask-image: linear-gradient(to left, transparent, black 2.25rem);
+    }
+
+    .scroll-cue-left.scroll-cue-right {
+      -webkit-mask-image: linear-gradient(to right, transparent, black 2.25rem, black calc(100% - 2.25rem), transparent);
+      mask-image: linear-gradient(to right, transparent, black 2.25rem, black calc(100% - 2.25rem), transparent);
+    }
+  }
+
   .playtives-gold-card {
     background:
       radial-gradient(circle at 88% 16%, rgba(208, 162, 55, 0.18), transparent 28%),

@@ -129,7 +129,7 @@ export default function WithdrawPage(): React.JSX.Element {
       )}
 
       <header className="mt-6">
-        <h1 className="font-sans text-2xl font-semibold">Withdraw funds</h1>
+        <h1 className="font-sans text-xl font-semibold sm:text-2xl">Withdraw funds</h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
           Transfer money from your wallet to your bank account.
         </p>

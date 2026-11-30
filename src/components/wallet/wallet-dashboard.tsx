@@ -45,7 +45,7 @@ export function WalletDashboard(): React.JSX.Element {
   return (
     <div className="mx-auto max-w-3xl px-4 py-5 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
       <header>
-        <h1 className="font-sans text-2xl font-semibold tracking-tight">Wallet</h1>
+        <h1 className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">Wallet</h1>
       </header>
 
       {walletError && (
@@ -60,7 +60,7 @@ export function WalletDashboard(): React.JSX.Element {
             <p className="text-sm font-medium text-muted-foreground">
               Available balance
             </p>
-            <div className="mt-1 min-w-0 break-all font-sans text-[clamp(1.65rem,5vw,2.25rem)] font-semibold tracking-tight text-foreground">
+            <div className="mt-1 min-w-0 break-all font-sans text-[clamp(1.5rem,5vw,2.25rem)] font-semibold tracking-tight text-foreground">
               {remoteWallet ? <BalanceAmount value={formatNaira(balance)} toggle /> : '—'}
             </div>
           </div>

@@ -13,6 +13,8 @@ import {
   IconFingerprint as IdentityIcon,
   IconUserCircle as UserRound,
   IconFilePencil as FilePenLine,
+  IconMail as Mail,
+  IconBrandWhatsapp as WhatsApp,
   IconX as X,
 } from '@tabler/icons-react';
 import Link from 'next/link';
@@ -193,12 +195,12 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
       </header>
 
       <section className="playtives-gold-card mt-6 min-w-0 overflow-hidden rounded-3xl text-white shadow-sm">
-        <div className="grid min-w-0 gap-5 p-4 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 shadow-inner backdrop-blur-sm sm:size-14">
               <UserRound className="size-6 sm:size-7" />
             </span>
-            <div className="min-w-0 w-full">
+            <div className="w-full min-w-0">
               <span className="inline-flex max-w-full rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/80 sm:text-[10px]">
                 {user.memberStatus === 'pending'
                   ? 'Playtives pending member'
@@ -209,18 +211,22 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
               <h2 className="mt-2 break-words font-sans text-xl font-semibold leading-tight sm:text-2xl">
                 {user.name}
               </h2>
-              <p className="mt-1 text-xs text-white/70 [overflow-wrap:anywhere] sm:text-sm">{user.email}</p>
+              <p className="mt-1 text-xs text-white/70 [overflow-wrap:anywhere] sm:text-sm">
+                {user.email}
+              </p>
               <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2">
                 {user.phone ? (
-                  <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-black/10 px-3 py-1.5 text-xs text-white/80">
+                  <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full bg-black/10 px-3 py-1.5 text-xs text-white/80">
                     <Phone className="size-3.5 shrink-0" />
                     {user.phone}
                   </span>
                 ) : null}
                 {user.memberCode ? (
-                  <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 py-1 pl-3 pr-1 text-xs text-white/85">
+                  <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/10 py-1 pl-3 pr-1 text-xs text-white/85">
                     <span className="shrink-0 text-white/60">Member code</span>
-                    <span className="min-w-0 break-all font-mono font-semibold">{user.memberCode}</span>
+                    <span className="min-w-0 break-all font-mono font-semibold">
+                      {user.memberCode}
+                    </span>
                     <button
                       type="button"
                       onClick={() =>
@@ -250,178 +256,183 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
       </section>
 
       <section className="mt-5 overflow-hidden rounded-2xl border bg-background px-4 sm:px-5">
-        <h2 className="pt-4 text-sm font-semibold">Personal details</h2>
-      <Link
-        href="/profile/verification"
-        className="flex items-center gap-3 border-b py-4 transition hover:text-brand"
-      >
-        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-          <IdentityIcon className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-sans text-sm font-semibold">Identity verification</span>
-          <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
-            Verify your BVN, NIN, and phone number · {completedVerificationSteps} of 3 completed
-          </span>
-        </span>
-        <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-      </Link>
-
-      {isRestricted ? (
-        <section className="border-b py-4">
-          <h2 className="font-sans text-sm font-semibold">Full account tools are locked</h2>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            Some account tools unlock after your first confirmed opportunity or Collective contribution. You can explore opportunities, verify your identity, and fund your wallet now.
-          </p>
-          <Link
-            href="/discover"
-            className="mt-3 inline-flex h-9 items-center rounded-lg bg-brand px-3 text-xs font-semibold text-white"
-          >
-            Browse opportunities
-          </Link>
-        </section>
-      ) : null}
-
-      {!isRestricted ? (
-        <section className="border-b py-4">
-          <div className="flex flex-wrap items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand">
-              <FilePenLine className="size-4" />
+        <h2 className="pt-4 text-base font-semibold">Personal details</h2>
+        <Link
+          href="/profile/verification"
+          className="flex items-center gap-3 border-b py-4 transition hover:text-brand"
+        >
+          <ProfileIcon icon={IdentityIcon} />
+          <span className="min-w-0 flex-1">
+            <span className="block font-sans text-[13px] font-semibold">Identity verification</span>
+            <span className="mt-0.5 block text-[11px] leading-5 text-muted-foreground">
+              Verify your BVN, NIN, and phone number · {completedVerificationSteps} of 3 completed
             </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="font-sans text-[14px] font-semibold">Change your full name</h2>
-              {nameChangeRequest?.status === 'LINK_SENT' ? (
-                <p className="text-xs leading-3 text-muted-foreground">
-                  Support reviewed your request and sent a secure name-change link to your email.
-                </p>
-              ) : nameChangeRequest?.status === 'PENDING' ? (
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  Your request is with support. We will email you if it is approved.
-                </p>
-              ) : (
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                  To protect your account, name changes are reviewed by support before you can
-                  update them.
-                </p>
-              )}
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+
+        {isRestricted ? (
+          <section className="border-b py-4">
+            <h2 className="font-sans text-sm font-semibold">Full account tools are locked</h2>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              Some account tools unlock after your first confirmed opportunity or Collective
+              contribution. You can explore opportunities, verify your identity, and fund your
+              wallet now.
+            </p>
+            <Link
+              href="/discover"
+              className="mt-3 inline-flex h-9 items-center rounded-lg bg-brand px-3 text-xs font-semibold text-white"
+            >
+              Browse opportunities
+            </Link>
+          </section>
+        ) : null}
+
+        {!isRestricted ? (
+          <section className="border-b py-4">
+            <div className="flex flex-wrap items-start gap-3">
+              <ProfileIcon icon={FilePenLine} />
+              <div className="min-w-0 flex-1">
+                <h2 className="font-sans text-[13px] font-semibold">Change your full name</h2>
+                {nameChangeRequest?.status === 'LINK_SENT' ? (
+                  <p className="text-[11px] leading-4 text-muted-foreground">
+                    Support reviewed your request and sent a secure name-change link to your email.
+                  </p>
+                ) : nameChangeRequest?.status === 'PENDING' ? (
+                  <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+                    Your request is with support. We will email you if it is approved.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+                    To protect your account, name changes are reviewed by support before you can
+                    update them.
+                  </p>
+                )}
+              </div>
+              {!nameChangeRequest || nameChangeRequest.status === 'COMPLETED' ? (
+                <button
+                  type="button"
+                  onClick={() => setShowNameRequestForm((visible) => !visible)}
+                  className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition hover:bg-muted"
+                >
+                  Request now
+                </button>
+              ) : null}
             </div>
-            {!nameChangeRequest || nameChangeRequest.status === 'COMPLETED' ? (
+            {showNameRequestForm ? (
+              <div className="mt-4 border-t pt-4">
+                <label className="text-xs font-semibold" htmlFor="proposed-name">
+                  What should your full name be changed to?
+                </label>
+                <input
+                  id="proposed-name"
+                  value={proposedName}
+                  onChange={(event) => setProposedName(event.target.value)}
+                  maxLength={120}
+                  autoComplete="name"
+                  placeholder="Enter your correct legal full name"
+                  className="mt-2 h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-brand"
+                />
+                <label className="text-xs font-semibold" htmlFor="name-change-reason">
+                  Why do you need to update your name?
+                </label>
+                <textarea
+                  id="name-change-reason"
+                  value={nameChangeReason}
+                  onChange={(event) => setNameChangeReason(event.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  placeholder="For example, my registered name was entered incorrectly."
+                  className="mt-2 w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-brand"
+                />
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="text-xs font-semibold">
+                    ID document type
+                    <select
+                      value={identityDocumentType}
+                      onChange={(event) => setIdentityDocumentType(event.target.value)}
+                      className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none focus:border-brand"
+                    >
+                      <option value="NIN">National Identification Number (NIN)</option>
+                      <option value="BVN">Bank Verification Number (BVN)</option>
+                    </select>
+                  </label>
+                  <label className="text-xs font-semibold">
+                    Document number
+                    <input
+                      value={identityDocumentNumber}
+                      onChange={(event) =>
+                        setIdentityDocumentNumber(
+                          event.target.value.replace(/\D/g, '').slice(0, 11),
+                        )
+                      }
+                      maxLength={11}
+                      inputMode="numeric"
+                      placeholder="Enter the number on your ID"
+                      className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none placeholder:text-muted-foreground focus:border-brand"
+                    />
+                  </label>
+                </div>
+                <label className="mt-3 block text-xs font-semibold">
+                  Upload supporting ID document (optional)
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={(event) => setIdentityDocument(event.target.files?.[0] ?? null)}
+                    className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:font-semibold file:text-brand"
+                  />
+                  <span className="mt-1 block font-normal text-muted-foreground">
+                    You may attach a clear JPEG, PNG, WebP, or PDF (up to 8 MB).
+                  </span>
+                </label>
+                <div className="mt-3 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowNameRequestForm(false)}
+                    className="h-8 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isSubmittingNameRequest}
+                    onClick={() => void submitNameChangeRequest()}
+                    className="h-8 rounded-lg bg-brand px-3 text-xs font-semibold text-white disabled:opacity-60"
+                  >
+                    {isSubmittingNameRequest ? 'Sending request…' : 'Send request'}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {!isRestricted ? (
+          <section className="py-4">
+            <div className="flex items-center gap-3">
+              <ProfileIcon icon={UserRound} />
+              <div className="min-w-0 flex-1">
+                <h2 className="font-sans text-[13px] font-semibold">Next of kin</h2>
+                {nextOfKin ? (
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {nextOfKin.fullName} · {nextOfKin.relationship}
+                  </p>
+                ) : null}
+              </div>
               <button
                 type="button"
-                onClick={() => setShowNameRequestForm((visible) => !visible)}
-                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition hover:bg-muted"
+                onClick={() => setNextOfKinDialog(nextOfKin ? 'view' : 'edit')}
+                className="h-8 shrink-0 rounded-lg border px-2.5 text-xs font-semibold hover:bg-muted"
               >
-                Request now
+                {nextOfKin ? 'View details' : 'Add details'}
               </button>
-            ) : null}
-          </div>
-          {showNameRequestForm ? (
-            <div className="mt-4 border-t pt-4">
-              <label className="text-xs font-semibold" htmlFor="proposed-name">
-                What should your full name be changed to?
-              </label>
-              <input
-                id="proposed-name"
-                value={proposedName}
-                onChange={(event) => setProposedName(event.target.value)}
-                maxLength={120}
-                autoComplete="name"
-                placeholder="Enter your correct legal full name"
-                className="mt-2 h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:border-brand"
-              />
-              <label className="text-xs font-semibold" htmlFor="name-change-reason">
-                Why do you need to update your name?
-              </label>
-              <textarea
-                id="name-change-reason"
-                value={nameChangeReason}
-                onChange={(event) => setNameChangeReason(event.target.value)}
-                maxLength={500}
-                rows={3}
-                placeholder="For example, my registered name was entered incorrectly."
-                className="mt-2 w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:border-brand"
-              />
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="text-xs font-semibold">
-                  ID document type
-                  <select
-                    value={identityDocumentType}
-                    onChange={(event) => setIdentityDocumentType(event.target.value)}
-                    className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none focus:border-brand"
-                  >
-                    <option value="NIN">National Identification Number (NIN)</option>
-                    <option value="BVN">Bank Verification Number (BVN)</option>
-                  </select>
-                </label>
-                <label className="text-xs font-semibold">
-                  Document number
-                  <input
-                    value={identityDocumentNumber}
-                    onChange={(event) =>
-                      setIdentityDocumentNumber(event.target.value.replace(/\D/g, '').slice(0, 11))
-                    }
-                    maxLength={11}
-                    inputMode="numeric"
-                    placeholder="Enter the number on your ID"
-                    className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none placeholder:text-muted-foreground focus:border-brand"
-                  />
-                </label>
-              </div>
-              <label className="mt-3 block text-xs font-semibold">
-                Upload supporting ID document (optional)
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={(event) => setIdentityDocument(event.target.files?.[0] ?? null)}
-                  className="mt-2 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:font-semibold file:text-brand"
-                />
-                <span className="mt-1 block font-normal text-muted-foreground">
-                  You may attach a clear JPEG, PNG, WebP, or PDF (up to 8 MB).
-                </span>
-              </label>
-              <div className="mt-3 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowNameRequestForm(false)}
-                  className="h-8 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={isSubmittingNameRequest}
-                  onClick={() => void submitNameChangeRequest()}
-                  className="h-8 rounded-lg bg-brand px-3 text-xs font-semibold text-white disabled:opacity-60"
-                >
-                  {isSubmittingNameRequest ? 'Sending request…' : 'Send request'}
-                </button>
-              </div>
             </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      {!isRestricted ? (
-        <section className="py-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-sans text-sm font-semibold">Next of kin</h2>
-              {nextOfKin ? <p className="mt-0.5 text-xs text-muted-foreground">{nextOfKin.fullName} · {nextOfKin.relationship}</p> : null}
-            </div>
-            <button
-              type="button"
-              onClick={() => setNextOfKinDialog(nextOfKin ? 'view' : 'edit')}
-              className="h-8 shrink-0 rounded-lg border px-2.5 text-xs font-semibold hover:bg-muted"
-            >
-              {nextOfKin ? 'View details' : 'Add details'}
-            </button>
-          </div>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
       </section>
 
-      <section className="mt-5 divide-y overflow-hidden rounded-2xl border bg-background px-4 sm:px-5">
-        <h2 className="pt-4 text-sm font-semibold">Finance &amp; support</h2>
+      <section className="mt-5 overflow-hidden rounded-2xl border bg-background px-4 sm:px-5">
+        <h2 className="pt-4 text-base font-semibold">Finance &amp; support</h2>
         <ProfileLink
           href="/wallet"
           icon={Landmark}
@@ -439,152 +450,171 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
           title="Identity and verification"
           description="Submit and track your identity verification"
         /> */}
-      <div className={`grid gap-0 border-t ${isRestricted ? '' : 'lg:grid-cols-2 lg:gap-6'}`}>
-      {!isRestricted ? (
-        <section className="border-b py-4 lg:border-b-0">
-          <h2 className="text-sm font-semibold">Security</h2>
-          <div className="mt-2 divide-y">
-            <Link
-              href="/profile/change-password"
-              className="flex items-center gap-3 py-3 transition hover:text-brand"
-            >
-              <KeyRound className="size-4 text-brand" />
+        <div className="divide-y">
+          {!isRestricted ? (
+            <section className="divide-y">
+              <Link
+                href="/profile/change-password"
+                className="flex items-center gap-3 py-3 transition hover:text-brand"
+              >
+                <ProfileIcon icon={KeyRound} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium">Change password</span>
+                  <small className="text-[11px] text-muted-foreground">
+                    Keep your account protected
+                  </small>
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+              <Link
+                href="/profile/bank-account"
+                className="flex items-center gap-3 py-3 transition hover:text-brand"
+              >
+                <ProfileIcon icon={CreditCard} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium">Linked bank accounts</span>
+                  <small className="text-[11px] text-muted-foreground">
+                    Manage withdrawal destinations
+                  </small>
+                </span>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </Link>
+            </section>
+          ) : null}
+
+          <section className="divide-y">
+            <div className="flex items-center gap-3 py-3">
+              <ProfileIcon icon={Mail} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px]">Change password</span>
-                <small className="text-[11px] text-muted-foreground">Keep your account protected</small>
+                <span className="block text-[13px] font-medium">Contact us</span>
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="mt-0.5 block truncate text-[11px] text-muted-foreground hover:text-brand"
+                >
+                  {supportEmail}
+                </a>
               </span>
-              <ChevronRight className="size-4 text-muted-foreground" />
-            </Link>
-            <Link
-              href="/profile/bank-account"
+              <button
+                type="button"
+                onClick={() => void copySupportEmail()}
+                className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition hover:bg-muted"
+              >
+                <Copy className="mr-1.5 size-3.5" />
+                Copy email
+              </button>
+            </div>
+            <a
+              href={
+                user?.memberStatus === 'pending' || user?.memberStatus === 'community'
+                  ? whatsappLearningCommunityUrl
+                  : whatsappTribeCommunityUrl
+              }
+              target="_blank"
+              rel="noreferrer"
               className="flex items-center gap-3 py-3 transition hover:text-brand"
             >
-              <CreditCard className="size-4 text-brand" />
+              <ProfileIcon icon={WhatsApp} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[13px]">Linked bank accounts</span>
-                <small className="text-[11px] text-muted-foreground">
-                  Manage withdrawal destinations
+                <span className="block text-[13px] font-medium">
+                  Join our community on WhatsApp
+                </span>
+                <small className="mt-0.5 block text-[11px] text-muted-foreground">
+                  Connect with other Playtives members
                 </small>
               </span>
               <ChevronRight className="size-4 text-muted-foreground" />
-            </Link>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="py-4">
-        <h2 className="text-sm font-semibold">Support and community</h2>
-        <div className="mt-2 divide-y">
-          <div className="flex items-center gap-3 py-3">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px]">Contact us</span>
-              <a
-                href={`mailto:${supportEmail}`}
-                className="mt-0.5 block truncate text-[11px] text-muted-foreground hover:text-brand"
-              >
-                {supportEmail}
-              </a>
-            </span>
-            <button
-              type="button"
-              onClick={() => void copySupportEmail()}
-              className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition hover:bg-muted"
-            >
-              <Copy className="mr-1.5 size-3.5" />
-              Copy email
-            </button>
-          </div>
-          <a
-            href={
-              user?.memberStatus === 'pending' || user?.memberStatus === 'community'
-                ? whatsappLearningCommunityUrl
-                : whatsappTribeCommunityUrl
-            }
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-3 py-3 transition hover:text-brand"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px]">Join our community on WhatsApp</span>
-              <small className="mt-0.5 block text-[11px] text-muted-foreground">
-                Connect with other Playtives members
-              </small>
-            </span>
-            <ChevronRight className="size-4 text-muted-foreground" />
-          </a>
+            </a>
+          </section>
         </div>
-      </section>
-      </div>
       </section>
 
       <section className="mt-5 overflow-hidden rounded-2xl border bg-background px-4 sm:px-5">
-        <h2 className="pt-4 text-sm font-semibold">Preferences &amp; access</h2>
-      <div className="grid gap-0 lg:grid-cols-2 lg:gap-6">
-      <section className="border-b py-4 lg:border-b-0">
-        <h2 className="text-sm font-semibold">Appearance</h2>
-        <div className="mt-2 flex items-center gap-3 py-3">
-          <Moon className="size-4 text-brand" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px]">Dark mode</span>
-            <small className="mt-0.5 block text-[11px] text-muted-foreground">
-              Choose the theme that feels right for you
-            </small>
-          </span>
-          <ThemeToggle />
-        </div>
-      </section>
-
-      <section className="py-4">
-        <h2 className="text-sm font-semibold">Account access</h2>
+        <h2 className="pt-4 text-base font-semibold">Preferences &amp; access</h2>
         <div className="mt-2 divide-y">
-          <div className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="flex items-start gap-3">
-              <LogOut className="mt-0.5 size-4 shrink-0 text-brand" />
-              <span>
-                <span className="block text-[13px]">Sign out</span>
+          <section>
+            <div className="flex items-center gap-3 py-3">
+              <ProfileIcon icon={Moon} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] font-medium">Dark mode</span>
                 <small className="mt-0.5 block text-[11px] text-muted-foreground">
-                  End this session on this device
+                  Choose the theme that feels right for you
                 </small>
               </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setDialog('signout-first')}
-              className="inline-flex h-9 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition hover:bg-muted"
-            >
-              Sign out
-            </button>
-          </div>
+              <ThemeToggle />
+            </div>
+          </section>
 
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 pt-4">
-            <span className="flex min-w-0 items-start gap-3">
-              <Trash2 className="mt-0.5 size-4 shrink-0 text-red-600" />
-              <span className="min-w-0">
-                <span className="block text-[13px] text-red-600">Delete account</span>
-                <small className="mt-0.5 block text-[11px] text-muted-foreground">
-                  Permanently close your Playtives account
-                </small>
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => void openDeleteAccountDialog()}
-              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/20"
-            >
-              Delete account
-            </button>
-          </div>
+          <section>
+            <div className="divide-y">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3">
+                <span className="flex min-w-0 items-start gap-3">
+                  <ProfileIcon icon={LogOut} />
+                  <span>
+                    <span className="block text-[13px] font-medium">Sign out</span>
+                    <small className="mt-0.5 block text-[11px] text-muted-foreground">
+                      End this session on this device
+                    </small>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDialog('signout-first')}
+                  className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg border px-3 text-xs font-semibold transition hover:bg-muted"
+                >
+                  Sign out
+                </button>
+              </div>
+
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3 pt-4">
+                <span className="flex min-w-0 items-start gap-3">
+                  <ProfileIcon icon={Trash2} tone="danger" />
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium text-red-600">
+                      Delete account
+                    </span>
+                    <small className="mt-0.5 block text-[11px] text-muted-foreground">
+                      Permanently close your Playtives account
+                    </small>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void openDeleteAccountDialog()}
+                  className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:hover:bg-red-950/20"
+                >
+                  Delete account
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
-      </div>
       </section>
 
       {nextOfKinDialog ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setNextOfKinDialog(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="next-of-kin-title" className="w-full max-w-md rounded-2xl bg-background p-5 shadow-xl sm:p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setNextOfKinDialog(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="next-of-kin-title"
+            className="w-full max-w-md rounded-2xl bg-background p-5 shadow-xl sm:p-6"
+          >
             <div className="flex items-center justify-between gap-3">
-              <h2 id="next-of-kin-title" className="text-lg font-semibold">Next of kin</h2>
-              <button type="button" onClick={() => setNextOfKinDialog(null)} aria-label="Close next of kin" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="size-5" /></button>
+              <h2 id="next-of-kin-title" className="text-lg font-semibold">
+                Next of kin
+              </h2>
+              <button
+                type="button"
+                onClick={() => setNextOfKinDialog(null)}
+                aria-label="Close next of kin"
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+              >
+                <X className="size-5" />
+              </button>
             </div>
             {nextOfKinDialog === 'view' && nextOfKin ? (
               <div className="mt-4 space-y-3 text-sm">
@@ -594,24 +624,80 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
                   ['Phone', nextOfKin.phone],
                   ['Email', nextOfKin.email],
                   ['Address', nextOfKin.address],
-                ].filter(([, value]) => value).map(([label, value]) => (
-                  <div key={label} className="min-w-0 border-b pb-2 last:border-0">
-                    <p className="text-xs text-muted-foreground">{label}</p>
-                    <p className="mt-0.5 break-words">{value}</p>
-                  </div>
-                ))}
-                <button type="button" onClick={() => setNextOfKinDialog('edit')} className="w-full rounded-lg bg-brand px-3 py-2.5 text-sm font-semibold text-white">Edit details</button>
+                ]
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label} className="min-w-0 border-b pb-2 last:border-0">
+                      <p className="text-xs text-muted-foreground">{label}</p>
+                      <p className="mt-0.5 break-words">{value}</p>
+                    </div>
+                  ))}
+                <button
+                  type="button"
+                  onClick={() => setNextOfKinDialog('edit')}
+                  className="w-full rounded-lg bg-brand px-3 py-2.5 text-sm font-semibold text-white"
+                >
+                  Edit details
+                </button>
               </div>
             ) : (
-              <form onSubmit={(event) => void saveNextOfKin(event)} className="mt-4 grid gap-3 sm:grid-cols-2">
-                <input required name="fullName" defaultValue={nextOfKin?.fullName} placeholder="Full name" aria-label="Full name" className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm" />
-                <input required name="relationship" defaultValue={nextOfKin?.relationship} placeholder="Relationship" aria-label="Relationship" className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm" />
-                <input required name="phone" defaultValue={nextOfKin?.phone} placeholder="Phone number" aria-label="Phone number" className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm" />
-                <input name="email" type="email" defaultValue={nextOfKin?.email ?? ''} placeholder="Email address (optional)" aria-label="Email address" className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm" />
-                <input name="address" defaultValue={nextOfKin?.address ?? ''} placeholder="Address (optional)" aria-label="Address" className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm sm:col-span-2" />
+              <form
+                onSubmit={(event) => void saveNextOfKin(event)}
+                className="mt-4 grid gap-3 sm:grid-cols-2"
+              >
+                <input
+                  required
+                  name="fullName"
+                  defaultValue={nextOfKin?.fullName}
+                  placeholder="Full name"
+                  aria-label="Full name"
+                  className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                />
+                <input
+                  required
+                  name="relationship"
+                  defaultValue={nextOfKin?.relationship}
+                  placeholder="Relationship"
+                  aria-label="Relationship"
+                  className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                />
+                <input
+                  required
+                  name="phone"
+                  defaultValue={nextOfKin?.phone}
+                  placeholder="Phone number"
+                  aria-label="Phone number"
+                  className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                />
+                <input
+                  name="email"
+                  type="email"
+                  defaultValue={nextOfKin?.email ?? ''}
+                  placeholder="Email address (optional)"
+                  aria-label="Email address"
+                  className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm"
+                />
+                <input
+                  name="address"
+                  defaultValue={nextOfKin?.address ?? ''}
+                  placeholder="Address (optional)"
+                  aria-label="Address"
+                  className="h-10 min-w-0 rounded-lg border bg-background px-3 text-sm sm:col-span-2"
+                />
                 <div className="flex justify-end gap-2 sm:col-span-2">
-                  <button type="button" onClick={() => setNextOfKinDialog(nextOfKin ? 'view' : null)} className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground">Cancel</button>
-                  <button disabled={savingNextOfKin} className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white disabled:opacity-60">{savingNextOfKin ? 'Saving…' : 'Save details'}</button>
+                  <button
+                    type="button"
+                    onClick={() => setNextOfKinDialog(nextOfKin ? 'view' : null)}
+                    className="rounded-lg px-3 py-2 text-xs font-semibold text-muted-foreground"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    disabled={savingNextOfKin}
+                    className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                  >
+                    {savingNextOfKin ? 'Saving…' : 'Save details'}
+                  </button>
                 </div>
               </form>
             )}
@@ -687,13 +773,26 @@ function ProfileLink({
   description: string;
 }>): React.JSX.Element {
   return (
-    <Link href={href} className="flex items-center gap-3 py-3 transition hover:text-brand">
-      <Icon className="size-4 shrink-0 text-brand" />
+    <Link href={href} className="flex items-center gap-3 border-b py-3 transition hover:text-brand">
+      <ProfileIcon icon={Icon} />
       <span className="min-w-0 flex-1">
-        <strong className="block text-sm">{title}</strong>
-        <small className="mt-0.5 block text-xs text-muted-foreground">{description}</small>
+        <span className="block text-[13px] font-medium">{title}</span>
+        <small className="mt-0.5 block text-[11px] text-muted-foreground">{description}</small>
       </span>
       <ChevronRight className="size-4 text-muted-foreground" />
     </Link>
+  );
+}
+
+function ProfileIcon({
+  icon: Icon,
+  tone = 'default',
+}: Readonly<{ icon: typeof Landmark; tone?: 'default' | 'danger' }>): React.JSX.Element {
+  return (
+    <span
+      className={`grid size-10 shrink-0 place-items-center rounded-lg ${tone === 'danger' ? 'bg-red-50 text-red-600 dark:bg-red-950/30' : 'bg-brand/10 text-brand'}`}
+    >
+      <Icon className="size-5" stroke={1.8} aria-hidden="true" />
+    </span>
   );
 }

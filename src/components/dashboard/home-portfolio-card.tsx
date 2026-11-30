@@ -15,7 +15,7 @@ export function HomePortfolioCard({
             Portfolio Value
           </p>
           <p
-            className="mt-1 min-w-0 break-words text-[clamp(1.5rem,3vw,2rem)] font-bold tabular-nums"
+            className="mt-1 min-w-0 break-words text-[clamp(1.35rem,3vw,2rem)] font-bold tabular-nums"
             title={
               portfolio ? formatNaira(portfolio.productivePortfolioMinorUnits / 100) : undefined
             }

@@ -12,6 +12,7 @@ import {
 } from '@/lib/opportunities';
 import { OpportunityCard } from './opportunity-card';
 import { LoadingSpinner } from '@/components/ui/loading-indicator';
+import { HorizontalScrollCues } from '@/components/ui/horizontal-scroll-cues';
 import { trackEvent } from '@/lib/product-analytics';
 
 export function OpportunityCatalogue(): React.JSX.Element {
@@ -100,14 +101,14 @@ export function OpportunityCatalogue(): React.JSX.Element {
   return (
     <div className="w-full px-4 py-6 sm:px-8 lg:py-8">
       <header>
-        <h1 className="font-sans text-2xl font-semibold leading-8 tracking-tight">
+        <h1 className="font-sans text-xl font-semibold leading-tight tracking-tight sm:text-2xl">
           Discover opportunities
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">Explore published opportunities and find one that fits your goals.</p>
       </header>
 
       <section className="mt-5 rounded-2xl border border-border/80 bg-background p-4 shadow-sm" aria-label="Find opportunities">
-        <div className="w-full overflow-x-auto rounded-xl bg-surface p-1.5" role="tablist" aria-label="Opportunity availability">
+        <HorizontalScrollCues className="scrollbar-none w-full overflow-x-auto rounded-xl bg-surface p-1.5" role="tablist" ariaLabel="Opportunity availability" surfaceClassName="bg-surface">
           <div className="flex w-max min-w-full gap-1.5">
           {([
             ['ALL', 'All'],
@@ -132,7 +133,7 @@ export function OpportunityCatalogue(): React.JSX.Element {
             </button>
           ))}
           </div>
-        </div>
+        </HorizontalScrollCues>
         <div className="mt-3 flex items-center gap-2">
           <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-background px-3 text-muted-foreground focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
             <Search className="size-4 shrink-0" stroke={1.8} />
