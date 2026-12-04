@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Toaster } from '@/components/ui/toaster';
 import { WelcomeToast } from './welcome-toast';
 import { MilestonePopup } from '@/components/ui/milestone-popup';
-import { useProfileStore } from '@/stores/use-profile-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 type AppProvidersProps = Readonly<{ children: ReactNode }>;
 function createQueryClient(): QueryClient {
@@ -17,12 +16,22 @@ function createQueryClient(): QueryClient {
   });
 }
 export function AppProviders({ children }: AppProvidersProps): React.JSX.Element {
-  const [queryClient] = useState(createQueryClient);
+  const accountId = useAuthStore((state) => state.user?.id ?? null);
+  const sessionRevision = useAuthStore((state) => state.sessionRevision);
 
   useEffect(() => {
-    void useProfileStore.persist.rehydrate();
     void useAuthStore.persist.rehydrate();
   }, []);
+
+  return (
+    <AccountProviders key={`${accountId ?? 'signed-out'}:${sessionRevision}`}>
+      {children}
+    </AccountProviders>
+  );
+}
+
+function AccountProviders({ children }: AppProvidersProps): React.JSX.Element {
+  const [queryClient] = useState(createQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>

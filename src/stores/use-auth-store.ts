@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { clearAccessToken, setAccessToken } from '@/lib/session';
+import { useProfileStore } from '@/stores/use-profile-store';
 
 export type CurrentUser = Readonly<{
   id: string;
@@ -17,7 +18,11 @@ export type CurrentUser = Readonly<{
   participationAccessApproved: boolean;
   participationAccessExpiresAt: string | null;
 }>;
-type AuthState = Readonly<{ user: CurrentUser | null; hasHydrated: boolean }>;
+type AuthState = Readonly<{
+  user: CurrentUser | null;
+  hasHydrated: boolean;
+  sessionRevision: number;
+}>;
 type AuthActions = Readonly<{
   signIn: (user: CurrentUser, accessToken: string) => void;
   updateUser: (user: Partial<CurrentUser>) => void;
@@ -30,15 +35,23 @@ export const useAuthStore = create<AuthState & AuthActions>()(
     (set) => ({
       user: null,
       hasHydrated: false,
+      sessionRevision: 0,
       signIn: (user, accessToken) => {
+        useProfileStore.getState().resetProfile();
         setAccessToken(accessToken);
-        set({ user });
+        set((state) => ({ user, sessionRevision: state.sessionRevision + 1 }));
       },
       updateUser: (user) =>
-        set((state) => ({ user: state.user ? { ...state.user, ...user } : null })),
+        set((state) => ({
+          user:
+            state.user && (!user.id || user.id === state.user.id)
+              ? { ...state.user, ...user }
+              : state.user,
+        })),
       signOut: () => {
         clearAccessToken();
-        set({ user: null });
+        useProfileStore.getState().resetProfile();
+        set((state) => ({ user: null, sessionRevision: state.sessionRevision + 1 }));
       },
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
     }),

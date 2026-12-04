@@ -7,7 +7,7 @@ import { notificationService, type MemberNotification } from '@/lib/services/not
 import { useAuthStore } from '@/stores/use-auth-store';
 import { getActivityLogPage, type ActivityLog } from '@/lib/services/wallet-service';
 
-export type Milestone = { id: string; title: string; message: string; actionUrl?: string | null; actionLabel?: string; createdAt?: string };
+export type Milestone = { id: string; title: string; message: string; messageHtml?: string | null; actionUrl?: string | null; actionLabel?: string; createdAt?: string };
 
 const relevant = /deposit|credited|return|rollover|withdraw|ownership|interest|opportunity|update|payout|milestone|wealth.goal/i;
 const storageKey = (userId: string) => `playtives:milestones:${userId}`;
@@ -47,7 +47,7 @@ export function MilestonePopup(): React.JSX.Element | null {
         const fresh = result.items.filter((item: MemberNotification) => !item.readAt && isRecent(item.createdAt) && relevant.test(`${item.reason} ${item.title}`) && !seen.has(item._id));
         if (fresh.length) {
           localStorage.setItem(storageKey(userId), JSON.stringify([...known, ...fresh.map((item) => item._id)].slice(-200)));
-          setQueue((current) => [...current, ...fresh.reverse().map((item) => ({ id: item._id, title: item.title, message: item.message, actionUrl: item.actionUrl, actionLabel: 'View details', createdAt: item.createdAt }))]);
+          setQueue((current) => [...current, ...fresh.reverse().map((item) => ({ id: item._id, title: item.title, message: item.message, messageHtml: item.messageHtml, actionUrl: item.actionUrl, actionLabel: 'View details', createdAt: item.createdAt }))]);
         }
       } catch { /* Notifications remain available on their page. */ }
     };
@@ -100,7 +100,7 @@ export function MilestonePopup(): React.JSX.Element | null {
       <button type="button" onClick={() => setActive(null)} aria-label="Close" className="absolute right-3 top-3 rounded-full p-1.5 text-slate-500 hover:bg-slate-100"><X className="size-4" /></button>
       <div className="mb-4 grid size-12 place-items-center rounded-full border border-emerald-100 bg-emerald-50 text-emerald-700" aria-hidden="true"><Check className="size-6" strokeWidth={2} /></div>
       <h2 id="milestone-title" className="font-sans text-lg font-bold">{active.title}</h2>
-      <p id="milestone-message" className="mt-2 max-w-sm text-[13px] leading-5 text-slate-600">{active.message}</p>
+      {active.messageHtml ? <div id="milestone-message" className="mt-2 max-w-sm break-words text-[13px] leading-5 text-slate-600 [&_a]:text-emerald-700 [&_a]:underline [&_img]:mx-auto [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc" dangerouslySetInnerHTML={{ __html: active.messageHtml }} /> : <p id="milestone-message" className="mt-2 max-w-sm text-[13px] leading-5 text-slate-600">{active.message}</p>}
       <div className="mt-auto flex w-full flex-col gap-1 pt-5">
         <Link href={actionUrl} onClick={() => setActive(null)} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">{active.actionLabel ?? 'View details'}</Link>
         <button type="button" onClick={() => setActive(null)} className="rounded-lg px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">Continue</button>

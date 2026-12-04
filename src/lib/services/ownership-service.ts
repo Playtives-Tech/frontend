@@ -35,6 +35,7 @@ export type Ownership = Readonly<{
   adminNote?: string;
   revision: number;
   createdAt: string;
+  commencementDate: string | null;
   updatedAt: string;
   investmentCapitalMinorUnits: number;
   totalAccruedReturnMinorUnits: number;

@@ -1,6 +1,6 @@
 'use client';
 
-import { IconArrowRight as ArrowRight, IconLogout2 as LogOut } from '@tabler/icons-react';
+import { IconArrowRight as ArrowRight, IconChevronLeft, IconChevronRight, IconLogout2 as LogOut } from '@tabler/icons-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -32,9 +32,11 @@ function NavigationLink({
   icon: Icon,
   compact = false,
   inverse = false,
+  iconOnly = false,
 }: NavigationItem & {
   compact?: boolean;
   inverse?: boolean;
+  iconOnly?: boolean;
 }): React.JSX.Element {
   const pathname = usePathname();
   const active = href === '/' ? pathname === href : pathname.startsWith(href);
@@ -43,7 +45,9 @@ function NavigationLink({
       href={href}
       className={cn(
         'group flex items-center gap-3 rounded-[.5rem] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
-        compact
+        iconOnly
+          ? 'h-12 justify-center px-0'
+          : compact
           ? 'min-w-0 flex-1 flex-col gap-1 px-0.5 py-2 text-[8px] sm:text-[9px]'
           : 'h-12 px-3.5 text-[.85rem]',
         inverse
@@ -57,9 +61,10 @@ function NavigationLink({
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
       )}
       aria-current={active ? 'page' : undefined}
+      aria-label={iconOnly ? label : undefined}
     >
       <Icon className={compact ? 'size-6 shrink-0' : 'size-5 shrink-0'} stroke={active ? 2.2 : 1.8} />
-      <span className={compact ? 'max-w-full truncate' : undefined}>{label}</span>
+      {!iconOnly ? <span className={compact ? 'max-w-full truncate' : undefined}>{label}</span> : null}
     </Link>
   );
 }
@@ -71,6 +76,8 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const signOut = useAuthStore((state) => state.signOut);
   const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [activityCollapsed, setActivityCollapsed] = useState(false);
   const [inactivitySecondsRemaining, setInactivitySecondsRemaining] = useState<number | null>(null);
   const [maintenance, setMaintenance] = useState<MaintenanceStatus | null>(null);
   const isPending = user?.memberStatus === 'pending';
@@ -190,17 +197,20 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
 
   return (
     <div className="app-background min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-emerald-950/30 bg-[radial-gradient(circle_at_8%_9%,rgb(220_170_42_/_0.28),transparent_24%),linear-gradient(160deg,#1a5634_0%,#07523b_42%,#003e2d_100%)] px-5 py-7 text-white lg:flex lg:w-[calc(15rem+5vw)]">
-        <Link href="/" className="">
-          <span className="font-wordmark text-4xl font-semibold leading-none">playtives</span>
-        </Link>
-        <span className="mt-2 text-[.85rem] font-medium leading-5 tracking-normal text-white/65">
-          Own together. Build wealth.
-        </span>
+      <aside className={cn('fixed inset-y-0 left-0 z-20 hidden flex-col border-r border-emerald-950/30 bg-[radial-gradient(circle_at_8%_9%,rgb(220_170_42_/_0.28),transparent_24%),linear-gradient(160deg,#1a5634_0%,#07523b_42%,#003e2d_100%)] py-7 text-white lg:flex', sidebarCollapsed ? 'w-16 px-2' : 'w-[calc(15rem+5vw)] px-5')}>
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" aria-label="Playtives home" className="min-w-0">
+            <span className={cn('font-wordmark font-semibold leading-none', sidebarCollapsed ? 'text-2xl' : 'text-4xl')}>{sidebarCollapsed ? 'p' : 'playtives'}</span>
+          </Link>
+          <button type="button" onClick={() => setSidebarCollapsed((value) => !value)} aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!sidebarCollapsed} className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-white shadow-sm transition hover:border-white/35 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            {sidebarCollapsed ? <IconChevronRight className="size-5" stroke={2.2} /> : <IconChevronLeft className="size-5" stroke={2.2} />}
+          </button>
+        </div>
+        {!sidebarCollapsed ? <span className="mt-2 text-[.85rem] font-medium leading-5 tracking-normal text-white/65">Own together. Build wealth.</span> : null}
 
         <nav className="mt-12 grid gap-2" aria-label="Main navigation">
           {visibleSidebarItems.map((item) => (
-            <NavigationLink key={item.href} {...item} inverse />
+            <NavigationLink key={item.href} {...item} inverse iconOnly={sidebarCollapsed} />
           ))}
         </nav>
 
@@ -208,19 +218,20 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
           <button
             type="button"
             onClick={() => setSignOutDialogOpen(true)}
-            className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Sign out"
+            className={cn('flex h-11 w-full items-center gap-3 rounded-xl text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white', sidebarCollapsed ? 'justify-center' : 'px-3.5')}
           >
             <LogOut className="size-5" />
-            Sign out
+            {!sidebarCollapsed ? 'Sign out' : null}
           </button>
         </div>
       </aside>
 
-      <main className="w-full min-w-0 pb-24 pt-3 sm:pt-8 lg:ml-[calc(15rem+5vw)] lg:mr-[calc(18rem+2vw)] lg:w-auto lg:pb-8 lg:pt-0">
+      <main className={cn('w-full min-w-0 pb-24 pt-3 sm:pt-8 lg:w-auto lg:pb-8 lg:pt-0', sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-[calc(15rem+5vw)]', activityCollapsed ? 'lg:mr-14' : 'lg:mr-[calc(20rem+2vw)]')}>
         {children}
       </main>
 
-      <RecentActivityRail userKey={user?.email ?? null} />
+      <RecentActivityRail userKey={user?.email ?? null} collapsed={activityCollapsed} onToggle={() => setActivityCollapsed((value) => !value)} />
       <CollectiveUpdateAlert />
 
       <a
@@ -263,7 +274,7 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
   );
 }
 
-function RecentActivityRail({ userKey }: { userKey: string | null }): React.JSX.Element {
+function RecentActivityRail({ userKey, collapsed, onToggle }: { userKey: string | null; collapsed: boolean; onToggle: () => void }): React.JSX.Element {
   const [activity, setActivity] = useState<ActivityLog[]>([]);
 
   useEffect(() => {
@@ -294,8 +305,12 @@ function RecentActivityRail({ userKey }: { userKey: string | null }): React.JSX.
   const signedIn = Boolean(userKey);
 
   return (
-    <aside className="app-surface fixed inset-y-0 right-0 z-20 hidden w-80 border-l px-4 py-6 font-sans lg:block lg:w-[calc(18rem+2vw)]">
+    <aside className={cn('app-surface fixed inset-y-0 right-0 z-20 hidden border-l py-6 font-sans lg:block', collapsed ? 'w-14 px-2' : 'w-[calc(20rem+2vw)] px-4')}>
       <div className="flex h-full flex-col">
+        <button type="button" onClick={onToggle} aria-label={collapsed ? 'Expand recent activities' : 'Collapse recent activities'} aria-expanded={!collapsed} className={cn('mb-4 grid size-9 place-items-center rounded-xl border border-brand/20 bg-brand/5 text-brand shadow-sm transition hover:border-brand/35 hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand', collapsed ? 'mx-auto' : 'self-start')}>
+          {collapsed ? <IconChevronLeft className="size-5" stroke={2.2} /> : <IconChevronRight className="size-5" stroke={2.2} />}
+        </button>
+        {!collapsed ? <>
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold tracking-tight">Recent Activities</h2>
           <Link
@@ -321,6 +336,7 @@ function RecentActivityRail({ userKey }: { userKey: string | null }): React.JSX.
         ) : (
           <p className="mt-6 text-sm text-muted-foreground">No recent activity yet.</p>
         )}
+        </> : null}
       </div>
     </aside>
   );

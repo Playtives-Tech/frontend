@@ -17,6 +17,7 @@ import { AgreementPreview } from './agreement-preview';
 import { OpportunityExecutionTimeline } from '@/components/opportunities/opportunity-execution-timeline';
 import { OpportunityUpdates } from '@/components/opportunities/opportunity-updates';
 import { trackEvent } from '@/lib/product-analytics';
+import { acceptPfreQuote, checkoutPfreQuote, createPfreQuote, getPfreDisclosure, type PfreMemberDisclosure, type PfreMemberQuote, type PfrePurchaseReceipt } from '@/lib/services/pfre-pricing-service';
 import {
   formatOpportunityMoney,
   formatCapitalReturn,
@@ -51,6 +52,14 @@ export function OpportunityOverview({
   const [selectedHighlight, setSelectedHighlight] = useState<HighlightDetail | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [nextOpportunity, setNextOpportunity] = useState<Opportunity | null>(null);
+  const [pricingDisclosure, setPricingDisclosure] = useState<PfreMemberDisclosure | null>(null);
+  const [pricingQuote, setPricingQuote] = useState<PfreMemberQuote | null>(null);
+  const [pricingQuoteError, setPricingQuoteError] = useState('');
+  const [quoteQuantity, setQuoteQuantity] = useState(opportunity.minimumUnits);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [purchaseReceipt, setPurchaseReceipt] = useState<PfrePurchaseReceipt | null>(null);
   const fullyFunded = opportunity.acquisitionStatus === 'FULLY_FUNDED';
   const linkedNextOpportunity = nextOpportunity?._id === opportunity.relatedOpportunityId ? nextOpportunity : null;
   useEffect(() => {
@@ -61,16 +70,56 @@ export function OpportunityOverview({
     }).catch(() => undefined);
     return () => { active = false; };
   }, [fullyFunded, opportunity.relatedOpportunityId]);
+  useEffect(() => {
+    if (!opportunity.pfrePricingVersion) return;
+    let active = true;
+    setQuoteQuantity(opportunity.minimumUnits);
+    setPricingQuote(null);
+    setAcceptedTerms(false);
+    setPurchaseReceipt(null);
+    setPricingDisclosure(null);
+    void getPfreDisclosure(opportunity._id).then((value) => {
+      if (active) setPricingDisclosure(value);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [opportunity._id, opportunity.minimumUnits, opportunity.pfrePricingVersion]);
+  const previewPfreQuote = async () => {
+    setQuoteLoading(true);
+    setPricingQuoteError('');
+    setPricingQuote(null);
+    setAcceptedTerms(false);
+    setPurchaseReceipt(null);
+    try {
+      setPricingQuote(await createPfreQuote(opportunity._id, quoteQuantity, opportunity.revision));
+    } catch (error) {
+      setPricingQuoteError(error instanceof Error ? error.message : 'Quote could not be prepared.');
+    } finally {
+      setQuoteLoading(false);
+    }
+  };
+  const purchasePfreQuote = async () => {
+    if (!pricingQuote?.paymentAvailable || !acceptedTerms) return;
+    setCheckoutLoading(true);
+    setPricingQuoteError('');
+    try {
+      await acceptPfreQuote(opportunity._id, pricingQuote.reference, pricingQuote.agreementHash);
+      setPurchaseReceipt(await checkoutPfreQuote(opportunity._id, pricingQuote.reference));
+    } catch (error) {
+      setPricingQuoteError(error instanceof Error ? error.message : 'Checkout could not be completed.');
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
   const availablePercentage =
     opportunity.totalUnits > 0
       ? Math.max(0, Math.min(100, (opportunity.availableUnits / opportunity.totalUnits) * 100))
       : 0;
   const filledPercentage = 100 - availablePercentage;
   const isCoFunded = opportunity.opportunityStructure === 'CO_FUNDING';
-  const canContinue = opportunity.availableUnits >= opportunity.minimumUnits;
+  const canContinue = opportunity.availableUnits >= opportunity.minimumUnits && !opportunity.pfrePricingVersion;
   const continueLabel =
     continueLabelOverride ??
-    (fullyFunded
+    (opportunity.pfrePricingVersion ? 'Participation opening later' : fullyFunded
       ? 'Fully funded'
       : opportunity.availableUnits < opportunity.minimumUnits
       ? 'Currently unavailable'
@@ -172,13 +221,135 @@ export function OpportunityOverview({
               ) : null}
             </div>
             <p className="shrink-0 text-right text-[15px] font-bold tracking-tight text-foreground sm:text-base">
-              {formatOpportunityMoney(opportunity.pricePerUnitMinorUnits)}
+              {pricingDisclosure ? formatOpportunityMoney(pricingDisclosure.payablePerUnitMinorUnits) : opportunity.pfrePricingVersion ? 'Pricing pending' : formatOpportunityMoney(opportunity.pricePerUnitMinorUnits)}
               <span className="mt-0.5 block text-[11px] font-medium text-muted-foreground">
-                / unit
+                {pricingDisclosure ? '/ unit total payable' : '/ unit'}
               </span>
             </p>
           </div>
 
+          {opportunity.pfrePricingVersion ? (
+            <section
+              className="mt-5 rounded-2xl border border-brand/20 bg-brand/5 p-4 sm:p-5"
+              aria-label="Pricing and fees"
+            >
+              <h2 className="font-semibold">Pricing, fees and your ownership</h2>
+              {pricingDisclosure ? (
+                <>
+                  <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                    <p>
+                      Ownership capital per unit:{' '}
+                      <strong>
+                        {formatOpportunityMoney(pricingDisclosure.capitalPerUnitMinorUnits)}
+                      </strong>
+                    </p>
+                    <p>
+                      Total payable per unit:{' '}
+                      <strong>
+                        {formatOpportunityMoney(pricingDisclosure.payablePerUnitMinorUnits)}
+                      </strong>
+                    </p>
+                    <p>
+                      Economic ownership per unit:{' '}
+                      <strong>{pricingDisclosure.ownershipPerUnitPercent.toFixed(4)}%</strong>
+                    </p>
+                    <p>
+                      Projected member income per unit:{' '}
+                      <strong>
+                        {formatOpportunityMoney(
+                          pricingDisclosure.projectedMemberIncomePerUnitMinorUnits,
+                        )}
+                      </strong>
+                    </p>
+                  </div>
+                  {pricingDisclosure.feesPerUnit.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-sm font-semibold">One-time fees</p>
+                      {pricingDisclosure.feesPerUnit.map((fee) => (
+                        <p key={fee.code} className="mt-1 text-sm text-muted-foreground">
+                          {fee.disclosure}: {formatOpportunityMoney(fee.amountMinorUnits)} (
+                          {fee.collection === 'INCLUDED' ? 'included in price' : 'added to price'})
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  {pricingDisclosure.separatelyInvoicedFeesPerUnit.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-sm font-semibold">Separately invoiced fees</p>
+                      {pricingDisclosure.separatelyInvoicedFeesPerUnit.map((fee) => (
+                        <p key={fee.code} className="mt-1 text-sm text-muted-foreground">
+                          {fee.disclosure}: {formatOpportunityMoney(fee.amountMinorUnits)} per unit
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  {pricingDisclosure.recurringFeeDisclosures.length > 0 && (
+                    <div className="mt-3">
+                      <p className="text-sm font-semibold">Fees on actual income</p>
+                      {pricingDisclosure.recurringFeeDisclosures.map((fee) => (
+                        <p key={fee.code} className="mt-1 text-sm text-muted-foreground">
+                          {fee.disclosure} ({fee.percentage}%)
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                  {pricingDisclosure.riskSummary && (
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Risks: {pricingDisclosure.riskSummary}
+                    </p>
+                  )}
+                  <div className="mt-4 rounded-xl border border-brand/15 bg-background p-3">
+                    <label className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                      Units to preview
+                      <input
+                        type="number"
+                        min={opportunity.minimumUnits}
+                        max={opportunity.availableUnits}
+                        step="1"
+                        value={quoteQuantity}
+                        onChange={(event) => { setQuoteQuantity(Number(event.target.value)); setPricingQuote(null); setAcceptedTerms(false); setPurchaseReceipt(null); }}
+                        className="w-24 rounded-lg border bg-background px-2 py-1"
+                      />
+                    </label>
+                    <button type="button" disabled={quoteLoading || !Number.isSafeInteger(quoteQuantity) || quoteQuantity < opportunity.minimumUnits || quoteQuantity > opportunity.availableUnits} onClick={() => void previewPfreQuote()} className="mt-2 rounded-lg border border-brand/30 px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50">
+                      {quoteLoading ? 'Preparing…' : 'Preview total cost'}
+                    </button>
+                    {pricingQuoteError && <p className="mt-2 text-sm text-red-600" role="alert">{pricingQuoteError}</p>}
+                    {pricingQuote && <div className="mt-3 grid gap-1 text-sm">
+                      <p>Capital: <strong>{formatOpportunityMoney(pricingQuote.capitalMinorUnits)}</strong></p>
+                      <p>One-time wallet fees: <strong>{formatOpportunityMoney(pricingQuote.feeMinorUnits)}</strong></p>
+                      <p>Total payable: <strong>{formatOpportunityMoney(pricingQuote.totalMinorUnits)}</strong></p>
+                      <p>Economic ownership: <strong>{pricingQuote.ownershipPercent.toFixed(4)}%</strong></p>
+                      <p className="text-xs text-muted-foreground">Quote expires {new Date(pricingQuote.expiresAt).toLocaleString('en-NG')}.{pricingQuote.paymentAvailable ? '' : ' Payment is not available yet.'}</p>
+                      {pricingQuote.paymentAvailable ? (
+                        <>
+                          <details className="mt-2 rounded-lg border p-3">
+                            <summary className="cursor-pointer font-semibold">Read opportunity agreement (version {pricingQuote.agreementVersion})</summary>
+                            <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{opportunity.agreement}</p>
+                          </details>
+                          <label className="mt-2 flex items-start gap-2">
+                            <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" />
+                            <span>I have read and accept the agreement and quoted pricing, fees and risks.</span>
+                          </label>
+                          <button type="button" disabled={!acceptedTerms || checkoutLoading || Date.parse(pricingQuote.expiresAt) <= Date.now()} onClick={() => void purchasePfreQuote()} className="mt-2 rounded-lg bg-brand px-4 py-2 font-semibold text-brand-foreground disabled:opacity-50">
+                            {checkoutLoading ? 'Processing…' : 'Pay from wallet'}
+                          </button>
+                        </>
+                      ) : null}
+                      {purchaseReceipt ? <p role="status" className="mt-2 font-semibold text-brand">Purchase confirmed. {formatOpportunityMoney(purchaseReceipt.capitalMinorUnits)} capital and {formatOpportunityMoney(purchaseReceipt.upfrontFeeMinorUnits)} fees recorded. <Link href="/portfolio" className="underline">View your position</Link></p> : null}
+                    </div>}
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Income figures are projections. {pricingQuote?.paymentAvailable ? 'Actual distributions depend on confirmed receipts and approved settlements.' : 'Participation is not open while payment and settlement controls are being completed.'}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Pricing details are temporarily unavailable. Participation is paused.
+                </p>
+              )}
+            </section>
+          ) : null}
           {fullyFunded ? (
             <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 px-4 py-4">
               <p className="text-sm font-bold text-brand">100% Funded</p>
