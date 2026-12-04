@@ -25,6 +25,7 @@ import { trackEvent } from '@/lib/product-analytics';
 import { getPortfolio, type PortfolioPosition } from '@/lib/services/portfolio-service';
 import { getWealthGoal } from '@/lib/services/wealth-goal-service';
 import { HorizontalScrollCues } from '@/components/ui/horizontal-scroll-cues';
+import { PortfolioGoalEditor } from './portfolio-goal-editor';
 import { formatCompactNairaMinorUnits, formatNaira } from './formatters';
 
 const money = (value: number): string => formatNaira(value / 100);
@@ -70,13 +71,18 @@ export function PortfolioV2(): React.JSX.Element {
   const portfolio = useQuery({ queryKey: ['portfolio'], queryFn: getPortfolio });
   const goal = useQuery({ queryKey: ['wealth-goal'], queryFn: getWealthGoal });
   const [section, setSection] = useState<PortfolioSection>('overview');
-  const [tab, setTab] = useState<Tab>('ALL');
+  const [tab, setTab] = useState<Tab>('ACTIVE');
   const [kind, setKind] = useState<'ALL' | PortfolioPosition['kind']>('ALL');
   const [positionPage, setPositionPage] = useState(1);
   const [exactGoalOpen, setExactGoalOpen] = useState(false);
+  const [goalEditorOpen, setGoalEditorOpen] = useState(false);
   const [scoreDetailsOpen, setScoreDetailsOpen] = useState(false);
+  const [showAllReturns, setShowAllReturns] = useState(false);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const [scoreInfoOpen, setScoreInfoOpen] = useState<keyof typeof scoreComponentNames | null>(null);
   const data = portfolio.data;
+  const allocationRows = data?.allocation ?? [];
+  const allocationTotalMinorUnits = data?.productivePortfolioMinorUnits ?? 0;
   const sectionNav = useRef<HTMLElement | null>(null);
   const scoreCard = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -206,7 +212,7 @@ export function PortfolioV2(): React.JSX.Element {
               className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4"
             >
               <Summary
-                label="Productive Portfolio"
+                label="Portfolio Value"
                 amount={data.productivePortfolioMinorUnits}
                 hint="Capital currently working"
                 tone="primary"
@@ -235,16 +241,20 @@ export function PortfolioV2(): React.JSX.Element {
                   <IconChartPie className="size-4 text-brand" stroke={1.8} aria-hidden="true" />
                   Portfolio allocation
                 </h2>
-                {data.allocation.length ? (
+                <p className="mt-2 text-xs font-semibold leading-5 text-muted-foreground">
+                  Each percentage is a share of your {money(data.productivePortfolioMinorUnits)}{' '}
+                  Portfolio value
+                </p>
+                {allocationTotalMinorUnits > 0 ? (
                   <div className="mt-4 flex flex-1 flex-col justify-center gap-4">
-                    {data.allocation.map((item) => (
+                    {allocationRows.map((item) => (
                       <div key={item.kind}>
                         <p className="text-xs font-medium">{names[item.kind]}</p>
                         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand/10">
                           <div
                             className="h-full rounded-full bg-brand"
                             style={{
-                              width: `${(item.amountMinorUnits / data.productivePortfolioMinorUnits) * 100}%`,
+                              width: `${(item.amountMinorUnits / allocationTotalMinorUnits) * 100}%`,
                             }}
                           />
                         </div>
@@ -253,9 +263,7 @@ export function PortfolioV2(): React.JSX.Element {
                             {compactMoney(item.amountMinorUnits)}
                           </span>
                           <span>
-                            {Math.round(
-                              (item.amountMinorUnits / data.productivePortfolioMinorUnits) * 100,
-                            )}
+                            {((item.amountMinorUnits / allocationTotalMinorUnits) * 100).toFixed(1)}
                             %
                           </span>
                         </div>
@@ -264,7 +272,7 @@ export function PortfolioV2(): React.JSX.Element {
                   </div>
                 ) : (
                   <p className="mt-4 text-xs text-muted-foreground">
-                    Allocation appears when capital is deployed.
+                    Allocation appears when you hold a position.
                   </p>
                 )}
               </section>
@@ -301,6 +309,17 @@ export function PortfolioV2(): React.JSX.Element {
                       </dd>
                     </div>
                   ) : null}
+                  {data.pendingStartMinorUnits > 0 ? (
+                    <div>
+                      <dt className="text-xs text-muted-foreground">Awaiting start</dt>
+                      <dd
+                        className="mt-1 break-words text-sm font-semibold tabular-nums"
+                        title={money(data.pendingStartMinorUnits)}
+                      >
+                        {compactMoney(data.pendingStartMinorUnits)}
+                      </dd>
+                    </div>
+                  ) : null}
                   {data.pendingSettlementMinorUnits > 0 ? (
                     <div>
                       <dt className="text-xs text-muted-foreground">Awaiting settlement</dt>
@@ -334,13 +353,14 @@ export function PortfolioV2(): React.JSX.Element {
                   <h2 className="text-base font-semibold">Wealth goal</h2>
                 </div>
                 {!goal.isPending && !goal.isError ? (
-                  <Link
-                    href="/#wealth-goal"
+                  <button
+                    type="button"
+                    onClick={() => setGoalEditorOpen(true)}
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/10 px-3 text-xs font-semibold text-brand transition hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {target ? 'Edit' : 'Set goal'}{' '}
                     <IconArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
-                  </Link>
+                  </button>
                 ) : null}
               </div>
               {goal.isPending ? (
@@ -371,7 +391,9 @@ export function PortfolioV2(): React.JSX.Element {
                       <span className="shrink-0 text-xs text-muted-foreground">Progress:</span>
                       <span className="break-words text-xs font-semibold tabular-nums">
                         {money(data.productivePortfolioMinorUnits)}{' '}
-                        <span className="font-normal text-muted-foreground">of {money(target)}</span>
+                        <span className="font-normal text-muted-foreground">
+                          of {money(target)}
+                        </span>
                       </span>
                     </div>
                     <div
@@ -410,6 +432,9 @@ export function PortfolioV2(): React.JSX.Element {
                 </p>
               ) : null}
             </section>
+            {goalEditorOpen && goal.data ? (
+              <PortfolioGoalEditor goal={goal.data} onClose={() => setGoalEditorOpen(false)} />
+            ) : null}
             {exactGoalOpen && target ? (
               <div
                 className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
@@ -762,47 +787,65 @@ export function PortfolioV2(): React.JSX.Element {
           </section>
           <div className={section === 'overview' ? 'grid gap-4 lg:grid-cols-2' : 'hidden'}>
             <section className="min-w-0 rounded-2xl border bg-background p-5">
-              <h2 className="text-sm font-semibold">Confirmed returns</h2>
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <IconCircleCheck className="size-4 text-brand" stroke={1.8} aria-hidden="true" />
+                Confirmed returns
+              </h2>
               {data.returnsHistory.length ? (
                 <ul className="mt-3 divide-y">
-                  {data.returnsHistory.map((event, index) => (
-                    <li
-                      key={`${event.title}-${event.occurredAt}-${index}`}
-                      className="flex min-w-0 items-center justify-between gap-3 py-3 text-xs"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium" title={event.title}>
-                          {event.title}
-                        </span>
-                        <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                          {event.kind === 'MATURITY'
-                            ? 'Maturity profit'
-                            : event.kind === 'ROLLOVER'
-                              ? 'Profit rolled over'
-                              : 'Distribution paid'}{' '}
-                          · {new Date(event.occurredAt).toLocaleDateString()}
-                        </span>
-                      </span>
-                      <strong
-                        className="shrink-0 rounded-full bg-brand/5 px-2 py-1 text-xs tabular-nums text-brand"
-                        title={money(event.amountMinorUnits)}
+                  {(showAllReturns ? data.returnsHistory : data.returnsHistory.slice(0, 4)).map(
+                    (event, index) => (
+                      <li
+                        key={`${event.title}-${event.occurredAt}-${index}`}
+                        className="flex min-w-0 items-center justify-between gap-3 py-3 text-xs"
                       >
-                        {compactMoney(event.amountMinorUnits)}
-                      </strong>
-                    </li>
-                  ))}
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium" title={event.title}>
+                            {event.title}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                            {event.kind === 'MATURITY'
+                              ? 'Maturity profit'
+                              : event.kind === 'ROLLOVER'
+                                ? 'Profit rolled over'
+                                : 'Distribution paid'}{' '}
+                            · {new Date(event.occurredAt).toLocaleDateString()}
+                          </span>
+                        </span>
+                        <strong
+                          className="shrink-0 rounded-full bg-brand/5 px-2 py-1 text-xs tabular-nums text-brand"
+                          title={money(event.amountMinorUnits)}
+                        >
+                          {compactMoney(event.amountMinorUnits)}
+                        </strong>
+                      </li>
+                    ),
+                  )}
                 </ul>
               ) : (
                 <p className="mt-3 text-sm text-muted-foreground">
                   No confirmed opportunity returns recorded yet.
                 </p>
               )}
+              {data.returnsHistory.length > 4 ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAllReturns((value) => !value)}
+                  aria-expanded={showAllReturns}
+                  className="mt-3 min-h-9 rounded-lg border border-brand/20 px-3 text-xs font-semibold text-brand hover:bg-brand/5"
+                >
+                  {showAllReturns ? 'View less' : `View more (${data.returnsHistory.length - 4})`}
+                </button>
+              ) : null}
             </section>
             <section className="min-w-0 rounded-2xl border bg-background p-5">
-              <h2 className="text-sm font-semibold">Upcoming</h2>
+              <h2 className="flex items-center gap-2 text-sm font-semibold">
+                <IconClock className="size-4 text-brand" stroke={1.8} aria-hidden="true" />
+                Upcoming
+              </h2>
               {data.upcoming.length ? (
                 <ul className="mt-3 divide-y">
-                  {data.upcoming.map((event) => (
+                  {(showAllUpcoming ? data.upcoming : data.upcoming.slice(0, 4)).map((event) => (
                     <li key={`${event.href}-${event.expectedAt}`} className="py-3 text-xs">
                       <Link
                         href={event.href}
@@ -822,6 +865,16 @@ export function PortfolioV2(): React.JSX.Element {
                   No dated upcoming events recorded.
                 </p>
               )}
+              {data.upcoming.length > 4 ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAllUpcoming((value) => !value)}
+                  aria-expanded={showAllUpcoming}
+                  className="mt-3 min-h-9 rounded-lg border border-brand/20 px-3 text-xs font-semibold text-brand hover:bg-brand/5"
+                >
+                  {showAllUpcoming ? 'View less' : `View more (${data.upcoming.length - 4})`}
+                </button>
+              ) : null}
             </section>
           </div>
         </>
@@ -909,11 +962,24 @@ function PositionCard({ position }: Readonly<{ position: PortfolioPosition }>): 
           <span className="inline-flex max-w-full rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-semibold text-brand">
             {position.statusLabel}
           </span>
+          {position.statusLabel === 'Awaiting start' && position.startsAt ? (
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Deal starts{' '}
+              {new Date(position.startsAt).toLocaleDateString('en-NG', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'Africa/Lagos',
+              })}
+            </p>
+          ) : null}
           <p className="mt-2 text-[11px] text-muted-foreground">
             {position.status === 'COMPLETED'
               ? 'Original capital'
               : position.status === 'PENDING'
-                ? 'Pending capital'
+                ? position.statusLabel === 'Awaiting start'
+                  ? 'Committed capital'
+                  : 'Pending capital'
                 : 'Deployed capital'}
           </p>
           <p

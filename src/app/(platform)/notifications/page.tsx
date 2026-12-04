@@ -184,8 +184,8 @@ export default function NotificationsPage(): React.JSX.Element {
                       {formatDate(item.createdAt)}
                     </time>
                   </span>
-                  <span className="mt-1 block whitespace-pre-line text-sm leading-6 text-muted-foreground">
-                    {item.message}
+                  <span className="mt-1 block line-clamp-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                    {item.messageHtml ? item.message.replace(/!\[[^\]]*\]\([^)]+\)/g, '[Image]').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/<\/?(?:u|sub|sup)>|[*#`>]/g, '') : item.message}
                   </span>
                   <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand">
                     {item.reason}
@@ -243,9 +243,11 @@ export default function NotificationsPage(): React.JSX.Element {
             <time className="mt-2 block text-xs text-muted-foreground">
               {formatDate(selectedNotification.createdAt)}
             </time>
-            <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base">
-              {selectedNotification.message}
-            </p>
+            {selectedNotification.messageHtml ? (
+              <div className="mt-5 max-h-[55vh] overflow-y-auto break-words text-sm leading-7 text-muted-foreground [&_a]:text-brand [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_h2]:mt-5 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-4 [&_h3]:font-semibold [&_img]:max-w-full [&_li]:ml-5 [&_ol]:list-decimal [&_strong]:text-foreground [&_ul]:list-disc sm:text-base" dangerouslySetInnerHTML={{ __html: selectedNotification.messageHtml }} />
+            ) : (
+              <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base">{selectedNotification.message}</p>
+            )}
             {selectedNotification.actionUrl &&
             selectedNotification.actionUrl !== '/notifications' ? (
               <Link

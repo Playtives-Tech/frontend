@@ -33,6 +33,7 @@ import { MarkdownContent } from './agreement-preview';
 import { notify } from '@/lib/notify';
 import { ButtonLoadingContent } from '@/components/ui/loading-indicator';
 import { UnitQuantityInput } from './unit-quantity-input';
+import { isAwaitingDealStart } from '@/lib/ownership-start';
 
 type OwnershipPositionDetailProps = Readonly<{
   ownership: Ownership;
@@ -75,6 +76,9 @@ export function OwnershipPositionDetail({
   const [agreementOpen, setAgreementOpen] = useState(false);
   const opportunity = ownership.opportunityId;
   const completed = ownership.status === 'COMPLETED';
+  const startsAt = opportunity.commencementDate ?? ownership.commencementDate;
+  const awaitingStart = ownership.status === 'ACTIVE' && isAwaitingDealStart(startsAt);
+  const awaitingSettlement = completed && payout?.status !== 'APPROVED';
   const projection = getOwnershipProjection(ownership);
   const formatDate = (value: string | null) =>
     value
@@ -82,6 +86,7 @@ export function OwnershipPositionDetail({
           day: 'numeric',
           month: 'long',
           year: 'numeric',
+          timeZone: 'Africa/Lagos',
         })
       : 'Not set';
   const additionalCost = (opportunity.pricePerUnitMinorUnits * additionalUnits) / 100;
@@ -124,12 +129,24 @@ export function OwnershipPositionDetail({
               {opportunity.historicalOnly ? 'Historical ownership' : 'Opportunity ownership'}
             </div>
           )}
-          {opportunity.imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />}
+          {opportunity.imageUrl && (
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+          )}
         </div>
         <div className="relative -mt-5 rounded-t-xl bg-background p-4 sm:p-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[11px] font-semibold text-brand">
-            {completed ? <CheckCircle2 className="size-3.5" /> : <Clock3 className="size-3.5" />}
-            {completed ? 'Completed ownership' : 'Active ownership'}
+            {completed && !awaitingSettlement ? (
+              <CheckCircle2 className="size-3.5" />
+            ) : (
+              <Clock3 className="size-3.5" />
+            )}
+            {awaitingSettlement
+              ? 'Awaiting settlement'
+              : completed
+                ? 'Completed ownership'
+                : awaitingStart
+                  ? 'Awaiting start'
+                  : 'Active ownership'}
           </span>
           <h1 className="mt-3 font-sans text-[18px] font-semibold tracking-tight sm:text-[18px]">
             {opportunity.title}
@@ -173,7 +190,8 @@ export function OwnershipPositionDetail({
           <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
             <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand" />
             <span>
-              {opportunity.historicalOnly ? 'Recorded' : 'Acquired'} {formatDate(ownership.createdAt)} ·{' '}
+              {opportunity.historicalOnly ? 'Recorded' : 'Acquired'}{' '}
+              {formatDate(ownership.createdAt)} ·{' '}
               {ownership.termType === 'LIFE_OF_ASSET'
                 ? `Capital returns — ${getOwnershipCapitalReturn(ownership)}`
                 : `Principal return ${formatDate(ownership.maturityAt)}`}
@@ -181,8 +199,16 @@ export function OwnershipPositionDetail({
           </p>
           <div className="mt-4 grid gap-2">
             <DetailMetric
-              label={completed ? 'Completed on' : 'Cycle status'}
-              value={completed ? formatDate(ownership.completedAt) : 'Cycle in progress'}
+              label={completed && !awaitingSettlement ? 'Completed on' : 'Cycle status'}
+              value={
+                awaitingSettlement
+                  ? 'Awaiting settlement'
+                  : completed
+                    ? formatDate(ownership.completedAt)
+                    : awaitingStart
+                      ? `Deal starts ${formatDate(startsAt)}`
+                      : 'Cycle in progress'
+              }
             />
           </div>
           {/* {opportunity.executionProgress ? (
@@ -269,8 +295,9 @@ export function OwnershipPositionDetail({
               <section className="mt-7">
                 <h2 className="font-sans text-[17px] font-semibold">Unit information</h2>
                 <p className="mt-1 max-w-3xl text-[12px] leading-6 text-muted-foreground">
-                  Your ownership units are active. Operator updates, reviewed evidence, and
-                  distribution records will appear here as the cycle progresses.
+                  {awaitingStart
+                    ? `Your units are secured. The deal is scheduled to start ${formatDate(startsAt)}; operator updates and distribution records will appear as the cycle progresses.`
+                    : 'Your ownership units are active. Operator updates, reviewed evidence, and distribution records will appear here as the cycle progresses.'}
                 </p>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <DetailMetric
@@ -422,7 +449,13 @@ export function OwnershipPositionDetail({
               </p>
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Clock3 className="size-4 text-brand"> </Clock3>
-                {completed ? 'Cycle completed' : 'Cycle in progress'}
+                {awaitingSettlement
+                  ? 'Awaiting settlement'
+                  : completed
+                    ? 'Cycle completed'
+                    : awaitingStart
+                      ? `Deal starts ${formatDate(startsAt)}`
+                      : 'Cycle in progress'}
               </p>
             </div>
           </section>
@@ -432,11 +465,23 @@ export function OwnershipPositionDetail({
         <AboutOpportunityModal opportunity={opportunity} onClose={() => setAboutOpen(false)} />
       ) : null}
       {agreementOpen && opportunity.agreement ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="position-agreement-title">
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="position-agreement-title"
+        >
           <article className="flex h-[min(82vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border bg-background">
             <header className="flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
-              <h2 id="position-agreement-title" className="text-lg font-semibold">Opportunity agreement</h2>
-              <button type="button" onClick={() => setAgreementOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-lg border text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-label="Close agreement">
+              <h2 id="position-agreement-title" className="text-lg font-semibold">
+                Opportunity agreement
+              </h2>
+              <button
+                type="button"
+                onClick={() => setAgreementOpen(false)}
+                className="grid size-9 shrink-0 place-items-center rounded-lg border text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                aria-label="Close agreement"
+              >
                 <X className="size-4" />
               </button>
             </header>
@@ -445,7 +490,12 @@ export function OwnershipPositionDetail({
             </div>
             {opportunity.agreementResourceUrl ? (
               <footer className="border-t px-5 py-3 sm:px-6">
-                <a href={opportunity.agreementResourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:opacity-75">
+                <a
+                  href={opportunity.agreementResourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:opacity-75"
+                >
                   <IconDownload className="size-4" /> Download copy
                 </a>
               </footer>

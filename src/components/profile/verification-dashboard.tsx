@@ -81,7 +81,6 @@ export function VerificationDashboard(): React.JSX.Element {
   const [showFirstVerificationModal, setShowFirstVerificationModal] = useState(false);
 
   useEffect(() => {
-    void useProfileStore.persist.rehydrate();
     void getVerificationSteps()
       .then((status) => {
         setVerificationStatus('bvn', status.bvn.verified ? 'verified' : 'not-verified');

@@ -4,6 +4,7 @@ export type MemberNotification = Readonly<{
   _id: string;
   title: string;
   message: string;
+  messageHtml?: string | null;
   reason: string;
   actionUrl: string | null;
   readAt: string | null;

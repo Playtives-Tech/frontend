@@ -6,6 +6,7 @@ export type PortfolioPosition = Readonly<{
   title: string;
   status: 'ACTIVE' | 'PENDING' | 'COMPLETED' | 'CANCELLED';
   statusLabel: string;
+  startsAt: string | null;
   capitalMinorUnits: number;
   originalCapitalMinorUnits: number;
   pendingMinorUnits: number;
@@ -29,6 +30,7 @@ export type Portfolio = Readonly<{
   productivePortfolioMinorUnits: number;
   pendingCapitalMinorUnits: number;
   pendingDeploymentMinorUnits: number;
+  pendingStartMinorUnits: number;
   pendingSettlementMinorUnits: number;
   availableWalletMinorUnits: number;
   confirmedReturnsMinorUnits: number;

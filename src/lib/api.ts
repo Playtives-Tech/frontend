@@ -23,6 +23,8 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       ...init?.headers,
     },
   });
+  if (token !== getAccessToken())
+    throw new Error('The account changed while this request was in progress.');
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const message =
@@ -31,7 +33,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
           ? body.message.join('. ')
           : String(body.message)
         : 'Request failed. Please try again.';
-    if (response.status === 401 && token) expireSession();
+    if (response.status === 401 && token && token === getAccessToken()) expireSession();
     const retryAfterSeconds = readRetryAfter(response);
     throw new ApiError(
       response.status,
@@ -41,7 +43,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       retryAfterSeconds,
     );
   }
-  return response.json() as Promise<T>;
+  const result = (await response.json()) as T;
+  if (token !== getAccessToken())
+    throw new Error('The account changed while this request was in progress.');
+  return result;
 }
 
 function readRetryAfter(response: Response): number | null {

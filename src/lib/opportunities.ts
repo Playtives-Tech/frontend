@@ -62,6 +62,7 @@ export type Opportunity = Readonly<{
   agreementStatus?: 'DRAFT' | 'ACTIVE' | 'RETIRED';
   agreementResourceUrl?: string;
   pricePerUnitMinorUnits: number;
+  pfrePricingVersion?: number | null;
   minimumUnits: number;
   totalUnits: number;
   memberFundedUnits: number;

@@ -15,7 +15,6 @@ export function VerificationCard(): React.JSX.Element {
   const setVerificationStatus = useProfileStore((state) => state.setVerificationStatus);
 
   useEffect(() => {
-    void useProfileStore.persist.rehydrate();
     void getParticipationVerification()
       .then((status) => {
         setVerificationStatus('bvn', status.checks.bvn ? 'verified' : 'not-verified');
