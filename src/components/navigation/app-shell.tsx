@@ -39,7 +39,7 @@ function NavigationLink({
   iconOnly?: boolean;
 }): React.JSX.Element {
   const pathname = usePathname();
-  const active = href === '/' ? pathname === href : pathname.startsWith(href);
+  const active = href === '/' ? pathname === href || pathname.startsWith('/collectives') : pathname.startsWith(href);
   return (
     <Link
       href={href}
@@ -60,7 +60,7 @@ function NavigationLink({
               : 'bg-brand/10 text-brand'
             : 'text-muted-foreground hover:bg-muted hover:text-foreground',
       )}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? (href === '/' && pathname !== '/' ? 'location' : 'page') : undefined}
       aria-label={iconOnly ? label : undefined}
     >
       <Icon className={compact ? 'size-6 shrink-0' : 'size-5 shrink-0'} stroke={active ? 2.2 : 1.8} />
