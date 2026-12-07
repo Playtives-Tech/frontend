@@ -5,6 +5,10 @@ import {
   IconArrowUpRight as ArrowUpRight,
   IconBell as Bell,
   IconCircleCheck as CheckCircle2,
+  IconUsersGroup,
+  IconTrendingUp,
+  IconClockHour4,
+  IconCoins,
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -33,6 +37,7 @@ import { getCurrentUser } from '@/lib/services/registration-service';
 import {
   getCollectiveDashboard,
   getCollectivePortfolioPosition,
+  type CollectiveDashboard,
   type CollectivePortfolioPosition,
 } from '@/lib/services/collectives-service';
 import { notificationService } from '@/lib/services/notification-service';
@@ -51,6 +56,7 @@ export function DashboardHome(): React.JSX.Element {
   const [collectivePosition, setCollectivePosition] = useState<CollectivePortfolioPosition | null>(
     null,
   );
+  const [collectiveDashboard, setCollectiveDashboard] = useState<CollectiveDashboard | null>(null);
   const [activity, setActivity] = useState<ActivityLog[]>([]);
   const [greeting, setGreeting] = useState('Good to see you');
   const isGuest = user === null;
@@ -63,13 +69,21 @@ export function DashboardHome(): React.JSX.Element {
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
   });
-  const portfolioQuery = useQuery({ queryKey: ['portfolio'], queryFn: getPortfolio, enabled: !isGuest });
+  const portfolioQuery = useQuery({
+    queryKey: ['portfolio'],
+    queryFn: getPortfolio,
+    enabled: !isGuest,
+  });
   const unreadNotificationCount = notificationCount.data?.count ?? 0;
   const isPending = user?.memberStatus === 'pending';
-  const hasParticipated = collectivePosition !== null ||
-    ownerships.some((ownership) => ownership.status === 'ACTIVE' || ownership.status === 'COMPLETED') ||
+  const hasParticipated =
+    collectivePosition !== null ||
+    ownerships.some(
+      (ownership) => ownership.status === 'ACTIVE' || ownership.status === 'COMPLETED',
+    ) ||
     Boolean(portfolioQuery.data?.positions.some((position) => position.status !== 'CANCELLED'));
-  const hasFundedWallet = wallet?.hasFundedWallet ?? Boolean(wallet?.totalAvailableBalanceMinorUnits);
+  const hasFundedWallet =
+    wallet?.hasFundedWallet ?? Boolean(wallet?.totalAvailableBalanceMinorUnits);
   const needsActivation = !isGuest && !hasParticipated;
   const firstName = user?.name.split(' ')[0];
   const communityDestination = isPending ? whatsappLearningCommunityUrl : whatsappTribeCommunityUrl;
@@ -78,6 +92,7 @@ export function DashboardHome(): React.JSX.Element {
       setOwnerships([]);
       setWallet(null);
       setCollectivePosition(null);
+      setCollectiveDashboard(null);
       return;
     }
 
@@ -88,13 +103,19 @@ export function DashboardHome(): React.JSX.Element {
       .catch(() => setOwnerships([]));
     void getCollectiveDashboard()
       .then((dashboard) => {
+        setCollectiveDashboard(dashboard);
         const position = getCollectivePortfolioPosition(dashboard);
         setCollectivePosition(position);
         if (position) {
-          void getCurrentUser().then(updateUser).catch(() => undefined);
+          void getCurrentUser()
+            .then(updateUser)
+            .catch(() => undefined);
         }
       })
-      .catch(() => setCollectivePosition(null));
+      .catch(() => {
+        setCollectivePosition(null);
+        setCollectiveDashboard(null);
+      });
     void getParticipationVerification()
       .then(setVerification)
       .catch(() => setVerification(null));
@@ -240,7 +261,11 @@ export function DashboardHome(): React.JSX.Element {
               <IconWallet className="size-6 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-lg font-semibold">{verification?.canFundWallet ? 'Ready for your first opportunity' : 'Verify to start participating'}</h2>
+                  <h2 className="text-lg font-semibold">
+                    {verification?.canFundWallet
+                      ? 'Ready for your first opportunity'
+                      : 'Verify to start participating'}
+                  </h2>
                   <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
                     {2 +
                       Number(Boolean(verification?.canJoinOpportunity)) +
@@ -335,16 +360,16 @@ export function DashboardHome(): React.JSX.Element {
                       !verification?.canFundWallet
                         ? '/profile/verification'
                         : wallet && wallet.totalAvailableBalanceMinorUnits > 0
-                        ? '/discover'
-                        : '/wallet/deposit'
+                          ? '/discover'
+                          : '/wallet/deposit'
                     }
                     className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand px-4 text-xs font-semibold text-white"
                   >
                     {!verification?.canFundWallet
                       ? 'Complete one verification'
                       : wallet && wallet.totalAvailableBalanceMinorUnits > 0
-                      ? 'Co-own or co-fund'
-                      : 'Fund wallet'}{' '}
+                        ? 'Co-own or co-fund'
+                        : 'Fund wallet'}{' '}
                     <ArrowRight className="size-4" />
                   </Link>
                   <Link
@@ -370,6 +395,8 @@ export function DashboardHome(): React.JSX.Element {
           />
         )}
       </div>
+
+      <WealthCollectiveSpotlight dashboard={collectiveDashboard} position={collectivePosition} />
 
       <FeaturedOpportunities />
 
@@ -428,6 +455,127 @@ export function DashboardHome(): React.JSX.Element {
   );
 }
 
+function WealthCollectiveSpotlight({
+  dashboard,
+  position,
+}: Readonly<{
+  dashboard: CollectiveDashboard | null;
+  position: CollectivePortfolioPosition | null;
+}>): React.JSX.Element {
+  const title = dashboard?.programme?.name || 'Playtives Wealth Collective';
+  const collectiveMatch = /\bcollective\b/i.exec(title);
+  const titleBeforeCollective = collectiveMatch
+    ? title.slice(0, collectiveMatch.index).trim()
+    : title;
+  const titleFromCollective = collectiveMatch ? title.slice(collectiveMatch.index).trim() : null;
+  const cycleCount = dashboard?.cycles.length;
+
+  return (
+    <section
+      aria-labelledby="collective-spotlight-title"
+      className="relative mt-6 overflow-hidden rounded-2xl border border-emerald-800 bg-[linear-gradient(125deg,#073f32_0%,#075c43_62%,#107655_100%)] p-5 text-white shadow-[0_18px_45px_-30px_rgba(3,67,48,0.8)] sm:mt-7 sm:p-7"
+    >
+      <div
+        className="pointer-events-none absolute -right-16 -top-28 size-72 rounded-full border border-white/10 bg-white/[0.04]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-28 right-28 size-60 rounded-full border border-white/10"
+        aria-hidden="true"
+      />
+      <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+        <div className="min-w-0 max-w-xl flex-1">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-white">
+              <IconUsersGroup className="size-6" stroke={1.8} aria-hidden="true" />
+            </span>
+            <h2
+              id="collective-spotlight-title"
+              className="min-w-0 font-sans text-2xl font-semibold leading-tight tracking-tight sm:text-3xl"
+            >
+              {titleBeforeCollective}
+              {titleFromCollective ? <span className="block">{titleFromCollective}</span> : null}
+            </h2>
+          </div>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-emerald-50/80">
+            {position
+              ? 'See your capital, monthly progress, and confirmed results in one place.'
+              : 'Build wealth together through a clear monthly journey. Explore the programme and how participation works.'}
+          </p>
+          <Link
+            href="/collectives"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-emerald-800"
+          >
+            {position ? 'View your Collective' : 'Explore Wealth Collective'}
+            <ArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div
+          className={`grid w-full gap-2 xl:w-[44%] xl:max-w-[24rem] xl:shrink-0 ${position ? 'grid-cols-2' : 'grid-cols-1'}`}
+        >
+          {position ? (
+            <>
+              <SpotlightMetric
+                icon={IconTrendingUp}
+                label="Collective value"
+                value={formatSpotlightMoney(position.displayValueMinorUnits)}
+                fullValue={formatNaira(position.displayValueMinorUnits / 100)}
+              />
+              <SpotlightMetric
+                icon={IconCoins}
+                label="Confirmed profit"
+                value={formatSpotlightMoney(position.profitToDateMinorUnits)}
+                fullValue={formatNaira(position.profitToDateMinorUnits / 100)}
+              />
+            </>
+          ) : (
+            <SpotlightMetric
+              icon={IconClockHour4}
+              label="PROGRAMME CYCLE"
+              value={cycleCount ? `${cycleCount} monthly cycles` : 'Monthly cycles'}
+            />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SpotlightMetric({
+  icon: Icon,
+  label,
+  value,
+  fullValue,
+}: Readonly<{
+  icon: typeof IconUsersGroup;
+  label: string;
+  value: string;
+  fullValue?: string;
+}>): React.JSX.Element {
+  return (
+    <div className="min-w-0 rounded-xl border border-white/15 bg-white/[0.08] p-3 backdrop-blur-sm sm:p-3.5">
+      <Icon className="size-4 text-emerald-100" stroke={1.8} aria-hidden="true" />
+      <p className="mt-3 text-[11px] text-emerald-50/75">{label}</p>
+      <p
+        className="mt-1 break-words text-base font-semibold tabular-nums text-white"
+        title={fullValue ?? value}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function formatSpotlightMoney(minorUnits: number): string {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(minorUnits / 100);
+}
+
 function MobileActivityRow({ item }: Readonly<{ item: ActivityLog }>): React.JSX.Element {
   const amount =
     typeof item.metadata?.amountMinorUnits === 'number'
@@ -440,7 +588,10 @@ function MobileActivityRow({ item }: Readonly<{ item: ActivityLog }>): React.JSX
       : null;
   return (
     <Link href={`/wallet/activity/${item._id}`} className="flex items-center gap-3 py-3.5">
-      <FinancialActivityIcon action={item.action} className={`size-5 shrink-0 ${presentation.iconClass}`} />
+      <FinancialActivityIcon
+        action={item.action}
+        className={`size-5 shrink-0 ${presentation.iconClass}`}
+      />
       <span className="min-w-0 flex-1">
         <strong className="block truncate text-xs font-semibold text-foreground">
           {presentation.label}
