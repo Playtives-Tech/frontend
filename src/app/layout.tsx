@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Playfair_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ThemeProvider } from '@/components/ui/theme-provider';
 import { AppProviders } from '@/components/providers/app-providers';
 import { AppShell } from '@/components/navigation/app-shell';
 
 import '@/styles/globals.css';
 
-const sans = Geist({
+const sans = localFont({
+  src: '../fonts/Geist-latin.woff2',
   variable: '--font-sans',
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
+  weight: '400 900',
+  display: 'swap',
 });
 
-const wordmark = Playfair_Display({
+const wordmark = localFont({
+  src: '../fonts/PlayfairDisplay-latin.woff2',
   variable: '--font-wordmark',
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
+  weight: '600 800',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
