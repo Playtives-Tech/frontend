@@ -1,5 +1,6 @@
 import { api } from '@/lib/api';
 import type { PlannerDraft } from '@/components/wealth-goal/planner-model';
+import type { WealthGoal } from './wealth-goal-service';
 
 export type PlanOutputs = {
   configVersion: number;
@@ -53,6 +54,12 @@ export type SavedFreedomPlan = {
 
 export function getFreedomPlan(): Promise<SavedFreedomPlan | null> {
   return api<SavedFreedomPlan | null>('/v1/member/freedom-plan', { cache: 'no-store' });
+}
+
+export function deleteFreedomPlan(): Promise<{ deleted: true; wealthGoal: WealthGoal }> {
+  return api<{ deleted: true; wealthGoal: WealthGoal }>('/v1/member/freedom-plan', {
+    method: 'DELETE',
+  });
 }
 
 export function calculateFreedomPlan(draft: PlannerDraft): Promise<PlanOutputs> {
