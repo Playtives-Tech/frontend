@@ -247,7 +247,7 @@ export function PortfolioV2(): React.JSX.Element {
                 </h2>
                 <p className="mt-2 text-xs font-semibold leading-5 text-muted-foreground">
                   Each percentage is a share of your {money(data.productivePortfolioMinorUnits)}{' '}
-                  Portfolio value
+                  Portfolio value.
                 </p>
                 {allocationTotalMinorUnits > 0 ? (
                   <div className="mt-4 flex flex-1 flex-col justify-center gap-4">
