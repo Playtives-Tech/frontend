@@ -193,13 +193,7 @@ export function DashboardHome(): React.JSX.Element {
         </section>
       ) : null}
 
-      {!isGuest ? (
-        <WealthGoalCard
-          memberId={user.id}
-          isActiveMember={user.memberStatus === 'active'}
-          productivePortfolioMinorUnits={portfolioQuery.data?.productivePortfolioMinorUnits ?? null}
-        />
-      ) : null}
+      {!isGuest ? <WealthGoalCard /> : null}
 
       {/* {!isGuest && verification ? (
         <section className="mt-5 flex flex-col gap-4 rounded-2xl border border-brand/20 bg-background p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">

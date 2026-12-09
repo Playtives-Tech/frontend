@@ -24,8 +24,8 @@ import {
 import { trackEvent } from '@/lib/product-analytics';
 import { getPortfolio, type PortfolioPosition } from '@/lib/services/portfolio-service';
 import { getWealthGoal } from '@/lib/services/wealth-goal-service';
+import { getFreedomPlan } from '@/lib/services/freedom-plan-service';
 import { HorizontalScrollCues } from '@/components/ui/horizontal-scroll-cues';
-import { PortfolioGoalEditor } from './portfolio-goal-editor';
 import { formatCompactNairaMinorUnits, formatNaira } from './formatters';
 
 const money = (value: number): string => formatNaira(value / 100);
@@ -70,12 +70,12 @@ export function PortfolioV2(): React.JSX.Element {
   }, []);
   const portfolio = useQuery({ queryKey: ['portfolio'], queryFn: getPortfolio });
   const goal = useQuery({ queryKey: ['wealth-goal'], queryFn: getWealthGoal });
+  const freedomPlan = useQuery({ queryKey: ['freedom-plan'], queryFn: getFreedomPlan });
   const [section, setSection] = useState<PortfolioSection>('overview');
   const [tab, setTab] = useState<Tab>('ACTIVE');
   const [kind, setKind] = useState<'ALL' | PortfolioPosition['kind']>('ALL');
   const [positionPage, setPositionPage] = useState(1);
   const [exactGoalOpen, setExactGoalOpen] = useState(false);
-  const [goalEditorOpen, setGoalEditorOpen] = useState(false);
   const [scoreDetailsOpen, setScoreDetailsOpen] = useState(false);
   const [showAllReturns, setShowAllReturns] = useState(false);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
@@ -103,7 +103,11 @@ export function PortfolioV2(): React.JSX.Element {
     observer.observe(scoreCard.current);
     return () => observer.disconnect();
   }, [data?.wealthBuilderScore]);
-  const target = goal.data?.targetPortfolioMinorUnits ?? null;
+  const target = freedomPlan.data
+    ? freedomPlan.data.outputs.freedomNumberMinorUnits
+    : (goal.data?.targetPortfolioMinorUnits ?? null);
+  const monthlyTarget =
+    freedomPlan.data?.outputs.goalMinorUnits ?? goal.data?.monthlyTargetMinorUnits ?? 0;
   const rawProgress = data && target ? (data.productivePortfolioMinorUnits / target) * 100 : 0;
   const progressLabel = `${rawProgress.toFixed(2)}%`;
   useEffect(() => {
@@ -350,17 +354,16 @@ export function PortfolioV2(): React.JSX.Element {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <IconChartLine className="size-5 text-brand" stroke={1.8} aria-hidden="true" />
-                  <h2 className="text-base font-semibold">Wealth goal</h2>
+                  <h2 className="text-base font-semibold">Freedom goal</h2>
                 </div>
                 {!goal.isPending && !goal.isError ? (
-                  <button
-                    type="button"
-                    onClick={() => setGoalEditorOpen(true)}
+                  <Link
+                    href="/financial-freedom"
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/10 px-3 text-xs font-semibold text-brand transition hover:bg-brand/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
                     {target ? 'Edit' : 'Set goal'}{' '}
                     <IconArrowUpRight className="size-4" stroke={1.8} aria-hidden="true" />
-                  </button>
+                  </Link>
                 ) : null}
               </div>
               {goal.isPending ? (
@@ -383,7 +386,7 @@ export function PortfolioV2(): React.JSX.Element {
                   <div className="mt-5">
                     <p className="text-xs text-muted-foreground">Monthly income target</p>
                     <p className="mt-1 break-words text-lg font-bold tabular-nums text-foreground sm:text-xl">
-                      {money(goal.data?.monthlyTargetMinorUnits ?? 0)}
+                      {money(monthlyTarget)}
                     </p>
                   </div>
                   <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -432,9 +435,6 @@ export function PortfolioV2(): React.JSX.Element {
                 </p>
               ) : null}
             </section>
-            {goalEditorOpen && goal.data ? (
-              <PortfolioGoalEditor goal={goal.data} onClose={() => setGoalEditorOpen(false)} />
-            ) : null}
             {exactGoalOpen && target ? (
               <div
                 className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
@@ -463,7 +463,7 @@ export function PortfolioV2(): React.JSX.Element {
                   </div>
                   <dl className="mt-4 divide-y divide-border rounded-xl border border-border px-4">
                     {[
-                      ['Monthly income target', goal.data?.monthlyTargetMinorUnits ?? 0],
+                      ['Monthly income target', monthlyTarget],
                       ['Target portfolio', target],
                       ['Productive portfolio', data.productivePortfolioMinorUnits],
                       ['Remaining', Math.max(0, target - data.productivePortfolioMinorUnits)],
