@@ -6,9 +6,18 @@ import { AppShell } from '@/components/navigation/app-shell';
 
 import '@/styles/globals.css';
 
-const sans = localFont({
+const sniglet = localFont({
+  src: [
+    { path: '../fonts/Sniglet-Regular.ttf', weight: '400' },
+    { path: '../fonts/Sniglet-ExtraBold.ttf', weight: '800' },
+  ],
+  variable: '--font-sniglet',
+  display: 'swap',
+});
+
+const geist = localFont({
   src: '../fonts/Geist-latin.woff2',
-  variable: '--font-sans',
+  variable: '--font-geist',
   weight: '400 900',
   display: 'swap',
 });
@@ -42,7 +51,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>): React.JSX.Element {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${sans.variable} ${wordmark.variable} font-sans`}>
+      <body
+        className={`${sniglet.variable} ${geist.variable} ${wordmark.variable} font-sans`}
+        style={{ '--font-sans': geist.style.fontFamily } as React.CSSProperties}
+      >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <AppProviders>
             <AppShell>{children}</AppShell>

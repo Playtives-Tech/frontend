@@ -13,21 +13,17 @@ import {
   IconInfoCircle,
   IconPrinter,
   IconTargetArrow,
-  IconTrash,
   IconTrendingUp,
 } from '@tabler/icons-react';
 import { getWealthGoal, saveWealthGoal } from '@/lib/services/wealth-goal-service';
 import { getPortfolio } from '@/lib/services/portfolio-service';
 import {
   calculateFreedomPlan,
-  deleteFreedomPlan,
   getFreedomPlan,
   saveFreedomPlan,
   type PlanOutputs,
 } from '@/lib/services/freedom-plan-service';
 import { useAuthStore } from '@/stores/use-auth-store';
-import { notify } from '@/lib/notify';
-import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { formatCompactNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
 import {
   allocationTotal,
@@ -149,8 +145,6 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
   const [calculationError, setCalculationError] = useState('');
   const [hydrated, setHydrated] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState('');
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [mixPhase, setMixPhase] = useState<'accumulation' | 'income'>('accumulation');
@@ -259,38 +253,6 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
       return false;
     } finally {
       setSaving(false);
-    }
-  }
-  async function deleteGoal(): Promise<void> {
-    setDeleting(true);
-    try {
-      const result = await deleteFreedomPlan();
-      await Promise.all([
-        queryClient.cancelQueries({ queryKey: ['freedom-plan'] }),
-        queryClient.cancelQueries({ queryKey: ['wealth-goal'] }),
-      ]);
-      queryClient.setQueryData(['freedom-plan'], null);
-      queryClient.setQueryData(['wealth-goal'], result.wealthGoal);
-      if (storageKey) {
-        try {
-          window.localStorage.removeItem(storageKey);
-        } catch {
-          /* The account copy has already been cleared. */
-        }
-      }
-      setDraft({ ...emptyDraft });
-      setModifiedAt(0);
-      setCalculated(null);
-      setCalculationError('');
-      setMessage('');
-      setDeleteOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-      notify.success('Goal deleted. You can start again.');
-      router.replace('/financial-freedom/define');
-    } catch (error) {
-      notify.error(error instanceof Error ? error.message : 'Goal could not be deleted.');
-    } finally {
-      setDeleting(false);
     }
   }
   async function advance(): Promise<void> {
@@ -429,24 +391,9 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
             {step === 'define' ? (
               <Card>
                 <div className="max-w-2xl">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <h2 className="text-lg font-bold">
-                      What does financial freedom look like to you?
-                    </h2>
-                    {planQuery.data ||
-                    goalQuery.data?.monthlyTargetMinorUnits ||
-                    draft.monthlyGoal ? (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteOpen(true)}
-                        disabled={saving || deleting}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50"
-                      >
-                        <IconTrash className="size-4" stroke={1.8} aria-hidden="true" />
-                        Delete goal
-                      </button>
-                    ) : null}
-                  </div>
+                  <h2 className="text-lg font-bold">
+                    What does financial freedom look like to you?
+                  </h2>
                   <p className="mt-2 text-sm text-muted-foreground">
                     How much would you like to earn monthly from your investments, so you can choose
                     how you spend your time?
@@ -1528,16 +1475,6 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
           </>
         )}
       </div>
-      <ConfirmModal
-        open={deleteOpen}
-        title="Delete your goal?"
-        description="This deletes your saved plan and its planning history, including the older goal amount. Your wallet and investments stay as they are. You can start a new plan right away."
-        confirmLabel="Delete goal"
-        tone="danger"
-        isConfirming={deleting}
-        onClose={() => setDeleteOpen(false)}
-        onConfirm={() => void deleteGoal()}
-      />
     </div>
   );
 }
