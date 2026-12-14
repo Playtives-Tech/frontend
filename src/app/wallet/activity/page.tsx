@@ -1,6 +1,9 @@
 'use client';
 
-import { IconChevronLeft as ChevronLeft, IconChevronRight as ChevronRight } from '@tabler/icons-react';
+import {
+  IconChevronLeft as ChevronLeft,
+  IconChevronRight as ChevronRight,
+} from '@tabler/icons-react';
 import { FinancialActivityIcon } from '@/components/wallet/financial-activity-icon';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -128,7 +131,10 @@ function ActivityRow({ log }: Readonly<{ log: ActivityLog }>): React.JSX.Element
       className="group flex items-center gap-3 py-4 transition hover:bg-muted/40"
       aria-label={`View details for ${presentation.label}`}
     >
-      <FinancialActivityIcon action={log.action} className={`size-5 shrink-0 ${presentation.iconClass}`} />
+      <FinancialActivityIcon
+        action={log.action}
+        className={`size-5 shrink-0 ${presentation.iconClass}`}
+      />
       <span className="min-w-0 flex-1">
         <strong className="block truncate font-sans text-[.8rem]">{presentation.label}</strong>
         <small className="mt-0.5 block font-sans text-[.7rem] text-muted-foreground">

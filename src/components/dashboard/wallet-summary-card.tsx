@@ -35,7 +35,11 @@ export function WalletSummaryCard({
             Funds available for your next ownership.
           </p>
         </div>
-        <IconWallet className="ml-auto size-7 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
+        <IconWallet
+          className="ml-auto size-7 shrink-0 text-brand"
+          stroke={1.8}
+          aria-hidden="true"
+        />
       </div>
 
       {/* <div className="mt-6 grid grid-cols-2 gap-3 border-t pt-4">

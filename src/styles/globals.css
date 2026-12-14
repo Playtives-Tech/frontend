@@ -84,8 +84,20 @@
     }
 
     .scroll-cue-left.scroll-cue-right {
-      -webkit-mask-image: linear-gradient(to right, transparent, black 2.25rem, black calc(100% - 2.25rem), transparent);
-      mask-image: linear-gradient(to right, transparent, black 2.25rem, black calc(100% - 2.25rem), transparent);
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 2.25rem,
+        black calc(100% - 2.25rem),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black 2.25rem,
+        black calc(100% - 2.25rem),
+        transparent
+      );
     }
   }
 

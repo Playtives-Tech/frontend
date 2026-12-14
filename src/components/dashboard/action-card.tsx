@@ -28,7 +28,10 @@ export function ActionCard({
         <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p>
       </span>
 
-      <IconArrowRight className="size-5 shrink-0 text-brand transition-transform group-hover:translate-x-1" stroke={1.8} />
+      <IconArrowRight
+        className="size-5 shrink-0 text-brand transition-transform group-hover:translate-x-1"
+        stroke={1.8}
+      />
     </Link>
   );
 }

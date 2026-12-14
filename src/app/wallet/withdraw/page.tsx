@@ -74,7 +74,9 @@ export default function WithdrawPage(): React.JSX.Element {
       return;
     }
     if (totalDeduction > balance) {
-      notify.error(`You need ${formatNaira(totalDeduction)} available in your Wallet, including the ₦200 fee.`);
+      notify.error(
+        `You need ${formatNaira(totalDeduction)} available in your Wallet, including the ₦200 fee.`,
+      );
       return;
     }
     setStep('review');
@@ -97,7 +99,13 @@ export default function WithdrawPage(): React.JSX.Element {
       setIdempotencyKey(crypto.randomUUID());
       setStep('result');
       trackEvent('wallet_withdrawal_submitted');
-      showMilestone({ id: request._id, title: 'Withdrawal requested', message: 'Your request is awaiting review. We will update you when it is processed.', actionUrl: '/wallet/withdraw', actionLabel: 'View request' });
+      showMilestone({
+        id: request._id,
+        title: 'Withdrawal requested',
+        message: 'Your request is awaiting review. We will update you when it is processed.',
+        actionUrl: '/wallet/withdraw',
+        actionLabel: 'View request',
+      });
     } catch (error: unknown) {
       trackEvent('wallet_withdrawal_failed', { reason_code: 'request_failed' });
       notify.error(error instanceof Error ? error.message : 'Withdrawal request failed.');
@@ -152,11 +160,14 @@ export default function WithdrawPage(): React.JSX.Element {
               ? 'Your Wallet is locked, so withdrawals are currently unavailable.'
               : kycVerified === false
                 ? 'Complete verification before requesting a withdrawal.'
-              : balance < 1_200
-                ? 'Your available Wallet balance is below ₦1,200. A request needs at least ₦1,000 to send plus the ₦200 fee.'
-                : `Up to ${formatNaira(Math.max(0, balance - 200))} can be requested from your available Wallet balance after the ₦200 fee.`}
+                : balance < 1_200
+                  ? 'Your available Wallet balance is below ₦1,200. A request needs at least ₦1,000 to send plus the ₦200 fee.'
+                  : `Up to ${formatNaira(Math.max(0, balance - 200))} can be requested from your available Wallet balance after the ₦200 fee.`}
           </p>
-          <p className="mt-1">Funds awaiting allocation, currently deployed, or pending settlement cannot be withdrawn until they return to your available Wallet balance.</p>
+          <p className="mt-1">
+            Funds awaiting allocation, currently deployed, or pending settlement cannot be withdrawn
+            until they return to your available Wallet balance.
+          </p>
         </div>
       ) : null}
 

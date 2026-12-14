@@ -263,8 +263,10 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
         >
           <ProfileIcon icon={IdentityIcon} />
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-xs sm:text-[13px] font-semibold">Identity verification</span>
-            <span className="mt-0.5 block text-[10.5px] sm:text-[11px] leading-5 text-muted-foreground">
+            <span className="block font-sans text-xs font-semibold sm:text-[13px]">
+              Identity verification
+            </span>
+            <span className="mt-0.5 block text-[10.5px] leading-5 text-muted-foreground sm:text-[11px]">
               Verify your BVN, NIN, and phone number · {completedVerificationSteps} of 3 completed
             </span>
           </span>
@@ -293,17 +295,19 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             <div className="flex flex-wrap items-start gap-3">
               <ProfileIcon icon={FilePenLine} />
               <div className="min-w-0 flex-1">
-                <h2 className="font-sans text-xs sm:text-[13px] font-semibold">Change your full name</h2>
+                <h2 className="font-sans text-xs font-semibold sm:text-[13px]">
+                  Change your full name
+                </h2>
                 {nameChangeRequest?.status === 'LINK_SENT' ? (
-                  <p className="text-[10.5px] sm:text-[11px] leading-4 text-muted-foreground">
+                  <p className="text-[10.5px] leading-4 text-muted-foreground sm:text-[11px]">
                     Support reviewed your request and sent a secure name-change link to your email.
                   </p>
                 ) : nameChangeRequest?.status === 'PENDING' ? (
-                  <p className="mt-1 text-[10.5px] sm:text-[11px] leading-5 text-muted-foreground">
+                  <p className="mt-1 text-[10.5px] leading-5 text-muted-foreground sm:text-[11px]">
                     Your request is with support. We will email you if it is approved.
                   </p>
                 ) : (
-                  <p className="mt-1 text-[10.5px] sm:text-[11px] leading-5 text-muted-foreground">
+                  <p className="mt-1 text-[10.5px] leading-5 text-muted-foreground sm:text-[11px]">
                     To protect your account, name changes are reviewed by support before you can
                     update them.
                   </p>
@@ -412,9 +416,9 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             <div className="flex items-center gap-3">
               <ProfileIcon icon={UserRound} />
               <div className="min-w-0 flex-1">
-                <h2 className="font-sans text-xs sm:text-[13px] font-semibold">Next of kin</h2>
+                <h2 className="font-sans text-xs font-semibold sm:text-[13px]">Next of kin</h2>
                 {nextOfKin ? (
-                  <p className="mt-0.5 text-[10.5px] sm:text-[11px] text-muted-foreground">
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground sm:text-[11px]">
                     {nextOfKin.fullName} · {nextOfKin.relationship}
                   </p>
                 ) : null}
@@ -459,8 +463,8 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
               >
                 <ProfileIcon icon={KeyRound} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs sm:text-[13px] font-medium">Change password</span>
-                  <small className="text-[10.5px] sm:text-[11px] text-muted-foreground">
+                  <span className="block text-xs font-medium sm:text-[13px]">Change password</span>
+                  <small className="text-[10.5px] text-muted-foreground sm:text-[11px]">
                     Keep your account protected
                   </small>
                 </span>
@@ -472,8 +476,10 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
               >
                 <ProfileIcon icon={CreditCard} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs sm:text-[13px] font-medium">Linked bank accounts</span>
-                  <small className="text-[10.5px] sm:text-[11px] text-muted-foreground">
+                  <span className="block text-xs font-medium sm:text-[13px]">
+                    Linked bank accounts
+                  </span>
+                  <small className="text-[10.5px] text-muted-foreground sm:text-[11px]">
                     Manage withdrawal destinations
                   </small>
                 </span>
@@ -486,10 +492,10 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             <div className="flex items-center gap-3 py-3">
               <ProfileIcon icon={Mail} />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs sm:text-[13px] font-medium">Contact us</span>
+                <span className="block text-xs font-medium sm:text-[13px]">Contact us</span>
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="mt-0.5 block truncate text-[10.5px] sm:text-[11px] text-muted-foreground hover:text-brand"
+                  className="mt-0.5 block truncate text-[10.5px] text-muted-foreground hover:text-brand sm:text-[11px]"
                 >
                   {supportEmail}
                 </a>
@@ -515,10 +521,10 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             >
               <ProfileIcon icon={WhatsApp} />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs sm:text-[13px] font-medium">
+                <span className="block text-xs font-medium sm:text-[13px]">
                   Join our community on WhatsApp
                 </span>
-                <small className="mt-0.5 block text-[10.5px] sm:text-[11px] text-muted-foreground">
+                <small className="mt-0.5 block text-[10.5px] text-muted-foreground sm:text-[11px]">
                   Connect with other Playtives members
                 </small>
               </span>
@@ -535,8 +541,8 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
             <div className="flex items-center gap-3 py-3">
               <ProfileIcon icon={Moon} />
               <span className="min-w-0 flex-1">
-                <span className="block text-xs sm:text-[13px] font-medium">Dark mode</span>
-                <small className="mt-0.5 block text-[10.5px] sm:text-[11px] text-muted-foreground">
+                <span className="block text-xs font-medium sm:text-[13px]">Dark mode</span>
+                <small className="mt-0.5 block text-[10.5px] text-muted-foreground sm:text-[11px]">
                   Choose the theme that feels right for you
                 </small>
               </span>
@@ -550,8 +556,8 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
                 <span className="flex min-w-0 items-start gap-3">
                   <ProfileIcon icon={LogOut} />
                   <span>
-                    <span className="block text-xs sm:text-[13px] font-medium">Sign out</span>
-                    <small className="mt-0.5 block text-[10.5px] sm:text-[11px] text-muted-foreground">
+                    <span className="block text-xs font-medium sm:text-[13px]">Sign out</span>
+                    <small className="mt-0.5 block text-[10.5px] text-muted-foreground sm:text-[11px]">
                       End this session on this device
                     </small>
                   </span>
@@ -569,10 +575,10 @@ export function ProfileDashboard({ user, onSignOut }: ProfileDashboardProps): Re
                 <span className="flex min-w-0 items-start gap-3">
                   <ProfileIcon icon={Trash2} tone="danger" />
                   <span className="min-w-0">
-                    <span className="block text-xs sm:text-[13px] font-medium text-red-600">
+                    <span className="block text-xs font-medium text-red-600 sm:text-[13px]">
                       Delete account
                     </span>
-                    <small className="mt-0.5 block text-[10.5px] sm:text-[11px] text-muted-foreground">
+                    <small className="mt-0.5 block text-[10.5px] text-muted-foreground sm:text-[11px]">
                       Permanently close your Playtives account
                     </small>
                   </span>
@@ -779,8 +785,10 @@ function ProfileLink({
     >
       <ProfileIcon icon={Icon} />
       <span className="min-w-0 flex-1">
-        <span className="block text-xs sm:text-[13px] font-medium">{title}</span>
-        <small className="mt-0.5 block text-[10.5px] sm:text-[11px] text-muted-foreground">{description}</small>
+        <span className="block text-xs font-medium sm:text-[13px]">{title}</span>
+        <small className="mt-0.5 block text-[10.5px] text-muted-foreground sm:text-[11px]">
+          {description}
+        </small>
       </span>
       <ChevronRight className="size-4 text-muted-foreground" />
     </Link>

@@ -54,7 +54,9 @@ import {
 type View = 'overview' | 'progress' | 'performance' | 'updates';
 
 export function WealthCollectiveDashboard(): React.JSX.Element {
-  useEffect(() => { trackEvent('collective_viewed'); }, []);
+  useEffect(() => {
+    trackEvent('collective_viewed');
+  }, []);
   const [data, setData] = useState<CollectiveDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>('overview');
@@ -210,11 +212,15 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
   const participatingMemberCount = data.socialProof?.memberCount ?? 0;
   const openContributionFlow = (): void => {
     if (data.earlyExit) {
-      setJoinUnavailableReason('This Collective position has been exited, so new contributions are unavailable.');
+      setJoinUnavailableReason(
+        'This Collective position has been exited, so new contributions are unavailable.',
+      );
       return;
     }
     if (data.maturity) {
-      setJoinUnavailableReason('This Collective has matured and is no longer accepting contributions.');
+      setJoinUnavailableReason(
+        'This Collective has matured and is no longer accepting contributions.',
+      );
       return;
     }
     if (!data.programme) {
@@ -222,11 +228,15 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
       return;
     }
     if (!data.nextDeployment) {
-      setJoinUnavailableReason('There is no upcoming funding window for new contributions right now.');
+      setJoinUnavailableReason(
+        'There is no upcoming funding window for new contributions right now.',
+      );
       return;
     }
     if (!data.agreement) {
-      setJoinUnavailableReason('The Collective agreement is not available yet. Please check back later.');
+      setJoinUnavailableReason(
+        'The Collective agreement is not available yet. Please check back later.',
+      );
       return;
     }
     if (!data.agreement.accepted) {
@@ -323,7 +333,9 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">
                 How it works
               </p>
-              <h2 className="mt-1 text-lg font-semibold sm:text-xl">A simple way to build consistently</h2>
+              <h2 className="mt-1 text-lg font-semibold sm:text-xl">
+                A simple way to build consistently
+              </h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <IntroductionFeature
                   number="1"
@@ -632,20 +644,22 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                     </p>
                   )}
                   <button
-                      type="button"
-                      className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
-                      onClick={() => {
-                        setGoalAmount(
-                          data.wallet.collectiveGoalMinorUnits
-                            ? String(data.wallet.collectiveGoalMinorUnits / 100)
-                            : '',
-                        );
-                        setGoalTargetAt(data.wallet.collectiveGoalTargetAt?.slice(0, 10) ?? '');
-                        setGoalEditing(true);
-                      }}
-                    >
-                      <Target className="size-4" aria-hidden="true" />
-                      {data.wallet.collectiveGoalMinorUnits ? 'Edit goal' : 'Set my Collective target'}
+                    type="button"
+                    className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                    onClick={() => {
+                      setGoalAmount(
+                        data.wallet.collectiveGoalMinorUnits
+                          ? String(data.wallet.collectiveGoalMinorUnits / 100)
+                          : '',
+                      );
+                      setGoalTargetAt(data.wallet.collectiveGoalTargetAt?.slice(0, 10) ?? '');
+                      setGoalEditing(true);
+                    }}
+                  >
+                    <Target className="size-4" aria-hidden="true" />
+                    {data.wallet.collectiveGoalMinorUnits
+                      ? 'Edit goal'
+                      : 'Set my Collective target'}
                   </button>
                 </section>
                 {data.engagement && (
@@ -656,8 +670,12 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                           <ChartNoAxesCombined className="size-5" aria-hidden="true" />
                         </span>
                         <div>
-                          <h2 className="text-sm font-semibold text-foreground">Your contribution habit</h2>
-                          <p className="text-xs text-muted-foreground">Built from accepted Collective contributions</p>
+                          <h2 className="text-sm font-semibold text-foreground">
+                            Your contribution habit
+                          </h2>
+                          <p className="text-xs text-muted-foreground">
+                            Built from accepted Collective contributions
+                          </p>
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand">
@@ -675,7 +693,9 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                           {data.engagement.streak} {data.engagement.streakUnit}
                           {data.engagement.streak === 1 ? '' : 's'}
                         </p>
-                        <p className="mt-1 text-xs text-muted-foreground">Consecutive contribution periods</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Consecutive contribution periods
+                        </p>
                       </div>
                       <div className="rounded-xl border bg-muted/30 p-4">
                         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -683,7 +703,8 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                           Collective Habit Score
                         </p>
                         <p className="mt-2 text-xl font-semibold">
-                          {data.engagement.score} <span className="text-sm font-normal text-muted-foreground">/ 1000</span>
+                          {data.engagement.score}{' '}
+                          <span className="text-sm font-normal text-muted-foreground">/ 1000</span>
                         </p>
                         <div
                           className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand/10"
@@ -693,22 +714,76 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                           aria-valuemin={0}
                           aria-valuemax={1000}
                         >
-                          <div className="h-full rounded-full bg-brand" style={{ width: `${data.engagement.score / 10}%` }} />
+                          <div
+                            className="h-full rounded-full bg-brand"
+                            style={{ width: `${data.engagement.score / 10}%` }}
+                          />
                         </div>
                       </div>
                     </div>
                     <details className="mt-4 rounded-xl border bg-background p-4 text-sm">
-                      <summary className="cursor-pointer font-semibold text-brand">How your score works</summary>
+                      <summary className="cursor-pointer font-semibold text-brand">
+                        How your score works
+                      </summary>
                       <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                        Four signals make up your score. If you have not set a contribution plan or Collective goal, that signal is left out and the others are reweighted.
+                        Four signals make up your score. If you have not set a contribution plan or
+                        Collective goal, that signal is left out and the others are reweighted.
                       </p>
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <div className="flex gap-2"><Repeat2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /><p><strong>Consistency · 40%</strong><br /><span className="text-xs text-muted-foreground">Periods with a contribution in the last 30 days, 12 weeks, or 6 months, based on your plan.</span></p></div>
-                        <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /><p><strong>Plan adherence · 30%</strong><br /><span className="text-xs text-muted-foreground">How much of your planned amount you contributed each period, capped at 100%.</span></p></div>
-                        <div className="flex gap-2"><Timer className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /><p><strong>Longevity · 15%</strong><br /><span className="text-xs text-muted-foreground">Time since your first accepted contribution, reaching full credit after 180 days.</span></p></div>
-                        <div className="flex gap-2"><Flag className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" /><p><strong>Goal progress · 15%</strong><br /><span className="text-xs text-muted-foreground">Your current Collective value against your optional Collective goal.</span></p></div>
+                        <div className="flex gap-2">
+                          <Repeat2
+                            className="mt-0.5 size-4 shrink-0 text-brand"
+                            aria-hidden="true"
+                          />
+                          <p>
+                            <strong>Consistency · 40%</strong>
+                            <br />
+                            <span className="text-xs text-muted-foreground">
+                              Periods with a contribution in the last 30 days, 12 weeks, or 6
+                              months, based on your plan.
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <CheckCircle2
+                            className="mt-0.5 size-4 shrink-0 text-brand"
+                            aria-hidden="true"
+                          />
+                          <p>
+                            <strong>Plan adherence · 30%</strong>
+                            <br />
+                            <span className="text-xs text-muted-foreground">
+                              How much of your planned amount you contributed each period, capped at
+                              100%.
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Timer className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                          <p>
+                            <strong>Longevity · 15%</strong>
+                            <br />
+                            <span className="text-xs text-muted-foreground">
+                              Time since your first accepted contribution, reaching full credit
+                              after 180 days.
+                            </span>
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Flag className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                          <p>
+                            <strong>Goal progress · 15%</strong>
+                            <br />
+                            <span className="text-xs text-muted-foreground">
+                              Your current Collective value against your optional Collective goal.
+                            </span>
+                          </p>
+                        </div>
                       </div>
-                      <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">This reflects contribution habits, not a credit score or a forecast of returns.</p>
+                      <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+                        This reflects contribution habits, not a credit score or a forecast of
+                        returns.
+                      </p>
                     </details>
                   </section>
                 )}
@@ -836,7 +911,10 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                     <CollectiveLeaderboardList entries={leaderboard.entries} />
                   )}
                   {leaderboard && (
-                    <Link href="/collectives/leaderboard" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
+                    <Link
+                      href="/collectives/leaderboard"
+                      className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"
+                    >
                       View full leaderboard <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                   )}
@@ -988,7 +1066,9 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
                     </p>
                     <button
                       className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white hover:bg-brand/90 sm:w-auto"
-                      aria-disabled={!data.nextDeployment || Boolean(data.earlyExit) || Boolean(data.maturity)}
+                      aria-disabled={
+                        !data.nextDeployment || Boolean(data.earlyExit) || Boolean(data.maturity)
+                      }
                       onClick={openContributionFlow}
                       type="button"
                     >
@@ -1373,9 +1453,13 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
           <section className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border bg-background p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-brand">Wealth Collective</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-brand">
+                  Wealth Collective
+                </p>
                 <h2 className="mt-1 text-xl font-semibold" id="collective-goal-title">
-                  {data.wallet.collectiveGoalMinorUnits ? 'Edit your Collective goal' : 'Set your Collective goal'}
+                  {data.wallet.collectiveGoalMinorUnits
+                    ? 'Edit your Collective goal'
+                    : 'Set your Collective goal'}
                 </h2>
               </div>
               <button
@@ -1389,7 +1473,8 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
               </button>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">
-              This optional target tracks your Collective progress. It does not move money or change your platform Wealth Goal.
+              This optional target tracks your Collective progress. It does not move money or change
+              your platform Wealth Goal.
             </p>
             <div className="mt-5 space-y-4">
               <label className="block text-sm font-medium">
@@ -1482,14 +1567,40 @@ export function WealthCollectiveDashboard(): React.JSX.Element {
         />
       )}
       {joinUnavailableReason ? (
-        <div role="presentation" className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setJoinUnavailableReason(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="join-unavailable-title" className="w-full max-w-sm rounded-2xl bg-background p-5 shadow-2xl">
+        <div
+          role="presentation"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setJoinUnavailableReason(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="join-unavailable-title"
+            className="w-full max-w-sm rounded-2xl bg-background p-5 shadow-2xl"
+          >
             <div className="flex items-start justify-between gap-3">
-              <h2 id="join-unavailable-title" className="text-lg font-semibold">Unable to join right now</h2>
-              <button type="button" aria-label="Close" onClick={() => setJoinUnavailableReason(null)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="size-4" /></button>
+              <h2 id="join-unavailable-title" className="text-lg font-semibold">
+                Unable to join right now
+              </h2>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setJoinUnavailableReason(null)}
+                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+              >
+                <X className="size-4" />
+              </button>
             </div>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">{joinUnavailableReason}</p>
-            <button type="button" onClick={() => setJoinUnavailableReason(null)} className="mt-5 w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white">Got it</button>
+            <button
+              type="button"
+              onClick={() => setJoinUnavailableReason(null)}
+              className="mt-5 w-full rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              Got it
+            </button>
           </section>
         </div>
       ) : null}

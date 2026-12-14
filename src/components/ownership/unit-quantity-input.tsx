@@ -38,7 +38,9 @@ export function UnitQuantityInput({
 
   return (
     <label className="relative flex items-center">
-      <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-brand">Type units</span>
+      <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wide text-brand">
+        Type units
+      </span>
       <input
         type="text"
         inputMode="numeric"

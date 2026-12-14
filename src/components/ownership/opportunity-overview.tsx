@@ -17,7 +17,15 @@ import { AgreementPreview } from './agreement-preview';
 import { OpportunityExecutionTimeline } from '@/components/opportunities/opportunity-execution-timeline';
 import { OpportunityUpdates } from '@/components/opportunities/opportunity-updates';
 import { trackEvent } from '@/lib/product-analytics';
-import { acceptPfreQuote, checkoutPfreQuote, createPfreQuote, getPfreDisclosure, type PfreMemberDisclosure, type PfreMemberQuote, type PfrePurchaseReceipt } from '@/lib/services/pfre-pricing-service';
+import {
+  acceptPfreQuote,
+  checkoutPfreQuote,
+  createPfreQuote,
+  getPfreDisclosure,
+  type PfreMemberDisclosure,
+  type PfreMemberQuote,
+  type PfrePurchaseReceipt,
+} from '@/lib/services/pfre-pricing-service';
 import {
   formatOpportunityMoney,
   formatCapitalReturn,
@@ -61,14 +69,28 @@ export function OpportunityOverview({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [purchaseReceipt, setPurchaseReceipt] = useState<PfrePurchaseReceipt | null>(null);
   const fullyFunded = opportunity.acquisitionStatus === 'FULLY_FUNDED';
-  const linkedNextOpportunity = nextOpportunity?._id === opportunity.relatedOpportunityId ? nextOpportunity : null;
+  const linkedNextOpportunity =
+    nextOpportunity?._id === opportunity.relatedOpportunityId ? nextOpportunity : null;
   useEffect(() => {
     if (!fullyFunded || !opportunity.relatedOpportunityId) return;
     let active = true;
-    void getOpportunities().then((items) => {
-      if (active) setNextOpportunity(items.find((item) => item._id === opportunity.relatedOpportunityId && item.acquisitionStatus === 'OPEN' && item.availableUnits >= item.minimumUnits && !item.interestModeEnabled) ?? null);
-    }).catch(() => undefined);
-    return () => { active = false; };
+    void getOpportunities()
+      .then((items) => {
+        if (active)
+          setNextOpportunity(
+            items.find(
+              (item) =>
+                item._id === opportunity.relatedOpportunityId &&
+                item.acquisitionStatus === 'OPEN' &&
+                item.availableUnits >= item.minimumUnits &&
+                !item.interestModeEnabled,
+            ) ?? null,
+          );
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [fullyFunded, opportunity.relatedOpportunityId]);
   useEffect(() => {
     if (!opportunity.pfrePricingVersion) return;
@@ -78,10 +100,14 @@ export function OpportunityOverview({
     setAcceptedTerms(false);
     setPurchaseReceipt(null);
     setPricingDisclosure(null);
-    void getPfreDisclosure(opportunity._id).then((value) => {
-      if (active) setPricingDisclosure(value);
-    }).catch(() => undefined);
-    return () => { active = false; };
+    void getPfreDisclosure(opportunity._id)
+      .then((value) => {
+        if (active) setPricingDisclosure(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [opportunity._id, opportunity.minimumUnits, opportunity.pfrePricingVersion]);
   const previewPfreQuote = async () => {
     setQuoteLoading(true);
@@ -105,7 +131,9 @@ export function OpportunityOverview({
       await acceptPfreQuote(opportunity._id, pricingQuote.reference, pricingQuote.agreementHash);
       setPurchaseReceipt(await checkoutPfreQuote(opportunity._id, pricingQuote.reference));
     } catch (error) {
-      setPricingQuoteError(error instanceof Error ? error.message : 'Checkout could not be completed.');
+      setPricingQuoteError(
+        error instanceof Error ? error.message : 'Checkout could not be completed.',
+      );
     } finally {
       setCheckoutLoading(false);
     }
@@ -116,16 +144,19 @@ export function OpportunityOverview({
       : 0;
   const filledPercentage = 100 - availablePercentage;
   const isCoFunded = opportunity.opportunityStructure === 'CO_FUNDING';
-  const canContinue = opportunity.availableUnits >= opportunity.minimumUnits && !opportunity.pfrePricingVersion;
+  const canContinue =
+    opportunity.availableUnits >= opportunity.minimumUnits && !opportunity.pfrePricingVersion;
   const continueLabel =
     continueLabelOverride ??
-    (opportunity.pfrePricingVersion ? 'Participation opening later' : fullyFunded
-      ? 'Fully funded'
-      : opportunity.availableUnits < opportunity.minimumUnits
-      ? 'Currently unavailable'
-      : isCoFunded
-        ? 'Co-fund now'
-        : 'Co own now');
+    (opportunity.pfrePricingVersion
+      ? 'Participation opening later'
+      : fullyFunded
+        ? 'Fully funded'
+        : opportunity.availableUnits < opportunity.minimumUnits
+          ? 'Currently unavailable'
+          : isCoFunded
+            ? 'Co-fund now'
+            : 'Co own now');
   const closureNotice = closedOpportunityNotice(opportunity);
   const canExpandSummary = opportunity.summary.trim().length > 140;
 
@@ -167,12 +198,12 @@ export function OpportunityOverview({
                 {fullyFunded
                   ? '✓ FULLY FUNDED'
                   : opportunity.acquisitionStatus === 'OPEN'
-                  ? 'Open for ownership'
-                  : opportunity.assetLifecycleEnabled && !opportunity.distributionStartAt
-                    ? 'Activation in progress'
-                  : opportunity.acquisitionStatus === 'CLOSED'
-                    ? 'Offer closed'
-                    : 'Deal in progress'}
+                    ? 'Open for ownership'
+                    : opportunity.assetLifecycleEnabled && !opportunity.distributionStartAt
+                      ? 'Activation in progress'
+                      : opportunity.acquisitionStatus === 'CLOSED'
+                        ? 'Offer closed'
+                        : 'Deal in progress'}
               </span>
               <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                 {opportunity.category}
@@ -193,7 +224,9 @@ export function OpportunityOverview({
                 <div className="mt-3 rounded-xl border border-brand/25 bg-brand/5 px-4 py-3">
                   <p className="font-semibold text-brand">Fully Funded 🎉</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {opportunity.fullyFundedAt && opportunity.offerClosesAt && new Date(opportunity.fullyFundedAt) < new Date(opportunity.offerClosesAt)
+                    {opportunity.fullyFundedAt &&
+                    opportunity.offerClosesAt &&
+                    new Date(opportunity.fullyFundedAt) < new Date(opportunity.offerClosesAt)
                       ? `All available units were taken ahead of the scheduled ${new Date(opportunity.offerClosesAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })} closing date.`
                       : 'All available units have been taken. This opportunity is closed to new participation.'}
                   </p>
@@ -221,7 +254,11 @@ export function OpportunityOverview({
               ) : null}
             </div>
             <p className="shrink-0 text-right text-[15px] font-bold tracking-tight text-foreground sm:text-base">
-              {pricingDisclosure ? formatOpportunityMoney(pricingDisclosure.payablePerUnitMinorUnits) : opportunity.pfrePricingVersion ? 'Pricing pending' : formatOpportunityMoney(opportunity.pricePerUnitMinorUnits)}
+              {pricingDisclosure
+                ? formatOpportunityMoney(pricingDisclosure.payablePerUnitMinorUnits)
+                : opportunity.pfrePricingVersion
+                  ? 'Pricing pending'
+                  : formatOpportunityMoney(opportunity.pricePerUnitMinorUnits)}
               <span className="mt-0.5 block text-[11px] font-medium text-muted-foreground">
                 {pricingDisclosure ? '/ unit total payable' : '/ unit'}
               </span>
@@ -307,40 +344,110 @@ export function OpportunityOverview({
                         max={opportunity.availableUnits}
                         step="1"
                         value={quoteQuantity}
-                        onChange={(event) => { setQuoteQuantity(Number(event.target.value)); setPricingQuote(null); setAcceptedTerms(false); setPurchaseReceipt(null); }}
+                        onChange={(event) => {
+                          setQuoteQuantity(Number(event.target.value));
+                          setPricingQuote(null);
+                          setAcceptedTerms(false);
+                          setPurchaseReceipt(null);
+                        }}
                         className="w-24 rounded-lg border bg-background px-2 py-1"
                       />
                     </label>
-                    <button type="button" disabled={quoteLoading || !Number.isSafeInteger(quoteQuantity) || quoteQuantity < opportunity.minimumUnits || quoteQuantity > opportunity.availableUnits} onClick={() => void previewPfreQuote()} className="mt-2 rounded-lg border border-brand/30 px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50">
+                    <button
+                      type="button"
+                      disabled={
+                        quoteLoading ||
+                        !Number.isSafeInteger(quoteQuantity) ||
+                        quoteQuantity < opportunity.minimumUnits ||
+                        quoteQuantity > opportunity.availableUnits
+                      }
+                      onClick={() => void previewPfreQuote()}
+                      className="mt-2 rounded-lg border border-brand/30 px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50"
+                    >
                       {quoteLoading ? 'Preparing…' : 'Preview total cost'}
                     </button>
-                    {pricingQuoteError && <p className="mt-2 text-sm text-red-600" role="alert">{pricingQuoteError}</p>}
-                    {pricingQuote && <div className="mt-3 grid gap-1 text-sm">
-                      <p>Capital: <strong>{formatOpportunityMoney(pricingQuote.capitalMinorUnits)}</strong></p>
-                      <p>One-time wallet fees: <strong>{formatOpportunityMoney(pricingQuote.feeMinorUnits)}</strong></p>
-                      <p>Total payable: <strong>{formatOpportunityMoney(pricingQuote.totalMinorUnits)}</strong></p>
-                      <p>Economic ownership: <strong>{pricingQuote.ownershipPercent.toFixed(4)}%</strong></p>
-                      <p className="text-xs text-muted-foreground">Quote expires {new Date(pricingQuote.expiresAt).toLocaleString('en-NG')}.{pricingQuote.paymentAvailable ? '' : ' Payment is not available yet.'}</p>
-                      {pricingQuote.paymentAvailable ? (
-                        <>
-                          <details className="mt-2 rounded-lg border p-3">
-                            <summary className="cursor-pointer font-semibold">Read opportunity agreement (version {pricingQuote.agreementVersion})</summary>
-                            <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{opportunity.agreement}</p>
-                          </details>
-                          <label className="mt-2 flex items-start gap-2">
-                            <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" />
-                            <span>I have read and accept the agreement and quoted pricing, fees and risks.</span>
-                          </label>
-                          <button type="button" disabled={!acceptedTerms || checkoutLoading || Date.parse(pricingQuote.expiresAt) <= Date.now()} onClick={() => void purchasePfreQuote()} className="mt-2 rounded-lg bg-brand px-4 py-2 font-semibold text-brand-foreground disabled:opacity-50">
-                            {checkoutLoading ? 'Processing…' : 'Pay from wallet'}
-                          </button>
-                        </>
-                      ) : null}
-                      {purchaseReceipt ? <p role="status" className="mt-2 font-semibold text-brand">Purchase confirmed. {formatOpportunityMoney(purchaseReceipt.capitalMinorUnits)} capital and {formatOpportunityMoney(purchaseReceipt.upfrontFeeMinorUnits)} fees recorded. <Link href="/portfolio" className="underline">View your position</Link></p> : null}
-                    </div>}
+                    {pricingQuoteError && (
+                      <p className="mt-2 text-sm text-red-600" role="alert">
+                        {pricingQuoteError}
+                      </p>
+                    )}
+                    {pricingQuote && (
+                      <div className="mt-3 grid gap-1 text-sm">
+                        <p>
+                          Capital:{' '}
+                          <strong>{formatOpportunityMoney(pricingQuote.capitalMinorUnits)}</strong>
+                        </p>
+                        <p>
+                          One-time wallet fees:{' '}
+                          <strong>{formatOpportunityMoney(pricingQuote.feeMinorUnits)}</strong>
+                        </p>
+                        <p>
+                          Total payable:{' '}
+                          <strong>{formatOpportunityMoney(pricingQuote.totalMinorUnits)}</strong>
+                        </p>
+                        <p>
+                          Economic ownership:{' '}
+                          <strong>{pricingQuote.ownershipPercent.toFixed(4)}%</strong>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Quote expires {new Date(pricingQuote.expiresAt).toLocaleString('en-NG')}.
+                          {pricingQuote.paymentAvailable ? '' : ' Payment is not available yet.'}
+                        </p>
+                        {pricingQuote.paymentAvailable ? (
+                          <>
+                            <details className="mt-2 rounded-lg border p-3">
+                              <summary className="cursor-pointer font-semibold">
+                                Read opportunity agreement (version {pricingQuote.agreementVersion})
+                              </summary>
+                              <p className="mt-2 whitespace-pre-wrap text-muted-foreground">
+                                {opportunity.agreement}
+                              </p>
+                            </details>
+                            <label className="mt-2 flex items-start gap-2">
+                              <input
+                                type="checkbox"
+                                checked={acceptedTerms}
+                                onChange={(event) => setAcceptedTerms(event.target.checked)}
+                                className="mt-1"
+                              />
+                              <span>
+                                I have read and accept the agreement and quoted pricing, fees and
+                                risks.
+                              </span>
+                            </label>
+                            <button
+                              type="button"
+                              disabled={
+                                !acceptedTerms ||
+                                checkoutLoading ||
+                                Date.parse(pricingQuote.expiresAt) <= Date.now()
+                              }
+                              onClick={() => void purchasePfreQuote()}
+                              className="mt-2 rounded-lg bg-brand px-4 py-2 font-semibold text-brand-foreground disabled:opacity-50"
+                            >
+                              {checkoutLoading ? 'Processing…' : 'Pay from wallet'}
+                            </button>
+                          </>
+                        ) : null}
+                        {purchaseReceipt ? (
+                          <p role="status" className="mt-2 font-semibold text-brand">
+                            Purchase confirmed.{' '}
+                            {formatOpportunityMoney(purchaseReceipt.capitalMinorUnits)} capital and{' '}
+                            {formatOpportunityMoney(purchaseReceipt.upfrontFeeMinorUnits)} fees
+                            recorded.{' '}
+                            <Link href="/portfolio" className="underline">
+                              View your position
+                            </Link>
+                          </p>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                   <p className="mt-3 text-xs text-muted-foreground">
-                    Income figures are projections. {pricingQuote?.paymentAvailable ? 'Actual distributions depend on confirmed receipts and approved settlements.' : 'Participation is not open while payment and settlement controls are being completed.'}
+                    Income figures are projections.{' '}
+                    {pricingQuote?.paymentAvailable
+                      ? 'Actual distributions depend on confirmed receipts and approved settlements.'
+                      : 'Participation is not open while payment and settlement controls are being completed.'}
                   </p>
                 </>
               ) : (
@@ -353,13 +460,36 @@ export function OpportunityOverview({
           {fullyFunded ? (
             <div className="mt-4 rounded-xl border border-brand/25 bg-brand/5 px-4 py-4">
               <p className="text-sm font-bold text-brand">100% Funded</p>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand/15"><div className="h-full w-full bg-brand" /></div>
-              <p className="mt-2 text-xs text-muted-foreground">All available {isCoFunded ? 'co-funding ' : ''}units have been taken.</p>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand/15">
+                <div className="h-full w-full bg-brand" />
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">
+                All available {isCoFunded ? 'co-funding ' : ''}units have been taken.
+              </p>
               <div className="mt-5 border-t border-brand/15 pt-4">
-                <p className="font-semibold">{linkedNextOpportunity ? 'Missed this opportunity?' : 'Want the next one?'}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{linkedNextOpportunity ? `${linkedNextOpportunity.title} is now open.` : 'Similar opportunities may become available soon.'}</p>
-                <Link href={linkedNextOpportunity ? `/discover/${linkedNextOpportunity.slug}` : '/discover'} onClick={() => { if (linkedNextOpportunity) trackEvent('related_opportunity_clicked', { opportunity_id: opportunity._id, related_opportunity_id: linkedNextOpportunity._id }); }} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground">
-                  {linkedNextOpportunity ? 'View next opportunity' : 'Browse open opportunities'} <ArrowRight className="size-4" />
+                <p className="font-semibold">
+                  {linkedNextOpportunity ? 'Missed this opportunity?' : 'Want the next one?'}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {linkedNextOpportunity
+                    ? `${linkedNextOpportunity.title} is now open.`
+                    : 'Similar opportunities may become available soon.'}
+                </p>
+                <Link
+                  href={
+                    linkedNextOpportunity ? `/discover/${linkedNextOpportunity.slug}` : '/discover'
+                  }
+                  onClick={() => {
+                    if (linkedNextOpportunity)
+                      trackEvent('related_opportunity_clicked', {
+                        opportunity_id: opportunity._id,
+                        related_opportunity_id: linkedNextOpportunity._id,
+                      });
+                  }}
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-foreground"
+                >
+                  {linkedNextOpportunity ? 'View next opportunity' : 'Browse open opportunities'}{' '}
+                  <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>
@@ -391,7 +521,8 @@ export function OpportunityOverview({
                   />
                 </div>
                 <p className="mt-5 text-xs font-medium text-muted-foreground">
-                  {availablePercentage.toFixed(0)}% of {isCoFunded ? 'co-funding' : 'co-own'} units are available
+                  {availablePercentage.toFixed(0)}% of {isCoFunded ? 'co-funding' : 'co-own'} units
+                  are available
                 </p>
               </div>
             </div>
@@ -423,7 +554,12 @@ export function OpportunityOverview({
               </p>
               {opportunity.distributionStartAt ? (
                 <p className="mt-2 text-xs font-semibold text-foreground">
-                  Next expected distribution: {nextExpectedDistribution(opportunity).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  Next expected distribution:{' '}
+                  {nextExpectedDistribution(opportunity).toLocaleDateString('en-NG', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
                 </p>
               ) : null}
             </div>
@@ -494,15 +630,22 @@ export function OpportunityOverview({
                 onClick={setSelectedHighlight}
               />
             ) : null}
-            {!opportunity.assetLifecycleEnabled && (opportunity.actualDeploymentAt || opportunity.commencementDate) ? (
+            {!opportunity.assetLifecycleEnabled &&
+            (opportunity.actualDeploymentAt || opportunity.commencementDate) ? (
               <Highlight
                 label={opportunity.actualDeploymentAt ? 'Actual deployment' : 'Expected deal start'}
-                value={new Date(opportunity.actualDeploymentAt ?? opportunity.commencementDate!).toLocaleDateString('en-NG', {
+                value={new Date(
+                  opportunity.actualDeploymentAt ?? opportunity.commencementDate!,
+                ).toLocaleDateString('en-NG', {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric',
                 })}
-                description={opportunity.actualDeploymentAt ? 'Recorded date the underlying transaction began. Existing payout schedules are unchanged.' : 'Planned start date; actual deployment may differ.'}
+                description={
+                  opportunity.actualDeploymentAt
+                    ? 'Recorded date the underlying transaction began. Existing payout schedules are unchanged.'
+                    : 'Planned start date; actual deployment may differ.'
+                }
                 onClick={setSelectedHighlight}
               />
             ) : null}
@@ -528,8 +671,7 @@ export function OpportunityOverview({
                         month: 'long',
                         year: 'numeric',
                       })
-                    : opportunity.expectedActivationMinDays &&
-                        opportunity.expectedActivationMaxDays
+                    : opportunity.expectedActivationMinDays && opportunity.expectedActivationMaxDays
                       ? `${opportunity.expectedActivationMinDays}–${opportunity.expectedActivationMaxDays} days after funding close`
                       : 'To be confirmed'
                 }
@@ -571,9 +713,18 @@ export function OpportunityOverview({
 
           <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-7">
             <CollapsibleAbout text={opportunity.about} />
-            {opportunity.transactionSummary ? <ContentSection title="Underlying transaction" text={opportunity.transactionSummary} /> : null}
-            {opportunity.feeSummary ? <ContentSection title="Fees and deductions" text={opportunity.feeSummary} /> : null}
-            {opportunity.riskSummary ? <ContentSection title="Material risks" text={opportunity.riskSummary} /> : null}
+            {opportunity.transactionSummary ? (
+              <ContentSection
+                title="Underlying transaction"
+                text={opportunity.transactionSummary}
+              />
+            ) : null}
+            {opportunity.feeSummary ? (
+              <ContentSection title="Fees and deductions" text={opportunity.feeSummary} />
+            ) : null}
+            {opportunity.riskSummary ? (
+              <ContentSection title="Material risks" text={opportunity.riskSummary} />
+            ) : null}
             {opportunity.agreement ? (
               <AgreementPreview
                 agreement={opportunity.agreement}
@@ -640,13 +791,27 @@ function nextExpectedDistribution(opportunity: Opportunity): Date {
 
 function closedOpportunityNotice(opportunity: Opportunity): { title: string; reason: string } {
   if (opportunity.memberStatus === 'COMPLETED')
-    return { title: 'Opportunity completed', reason: 'This opportunity is no longer open for participation. Review its updates and recorded terms below.' };
+    return {
+      title: 'Opportunity completed',
+      reason:
+        'This opportunity is no longer open for participation. Review its updates and recorded terms below.',
+    };
   if (opportunity.memberStatus === 'CANCELLED')
-    return { title: 'Opportunity cancelled', reason: 'This opportunity is no longer proceeding or accepting participation.' };
+    return {
+      title: 'Opportunity cancelled',
+      reason: 'This opportunity is no longer proceeding or accepting participation.',
+    };
   if (opportunity.memberStatus === 'COMING_SOON')
-    return { title: 'Coming soon', reason: 'Participation has not opened yet. You can review the opportunity details now.' };
+    return {
+      title: 'Coming soon',
+      reason: 'Participation has not opened yet. You can review the opportunity details now.',
+    };
   if (opportunity.memberStatus === 'AWAITING_SETTLEMENT')
-    return { title: 'Awaiting settlement', reason: 'The underlying activity has ended and settlement is pending. New participation is closed.' };
+    return {
+      title: 'Awaiting settlement',
+      reason:
+        'The underlying activity has ended and settlement is pending. New participation is closed.',
+    };
   if (opportunity.assetLifecycleEnabled && !opportunity.distributionStartAt)
     return {
       title: 'Funding closed — activation in progress.',
@@ -822,7 +987,10 @@ function CollapsibleAbout({ text }: Readonly<{ text: string }>): React.JSX.Eleme
 
   return (
     <section>
-      <p ref={textRef} className={`whitespace-pre-wrap text-sm leading-6 text-muted-foreground ${expanded ? '' : 'line-clamp-[10]'}`}>
+      <p
+        ref={textRef}
+        className={`whitespace-pre-wrap text-sm leading-6 text-muted-foreground ${expanded ? '' : 'line-clamp-[10]'}`}
+      >
         {text}
       </p>
       {canExpand ? (

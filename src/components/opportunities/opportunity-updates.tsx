@@ -2,16 +2,15 @@
 
 import { IconExternalLink as ExternalLink } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
-import {
-  getOpportunityUpdates,
-  type OpportunityUpdate,
-} from '@/lib/opportunities';
+import { getOpportunityUpdates, type OpportunityUpdate } from '@/lib/opportunities';
 
 export function OpportunityUpdates({ slug }: { slug: string }) {
   const [updates, setUpdates] = useState<OpportunityUpdate[]>([]);
 
   useEffect(() => {
-    getOpportunityUpdates(slug).then(setUpdates).catch(() => setUpdates([]));
+    getOpportunityUpdates(slug)
+      .then(setUpdates)
+      .catch(() => setUpdates([]));
   }, [slug]);
 
   if (!updates.length) return null;

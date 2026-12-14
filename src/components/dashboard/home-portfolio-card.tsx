@@ -9,7 +9,9 @@ export function HomePortfolioCard({
   canFundWallet,
 }: Readonly<{ portfolio: Portfolio | null; canFundWallet: boolean }>): React.JSX.Element {
   const totalWealthMinorUnits = portfolio
-    ? portfolio.productivePortfolioMinorUnits + portfolio.pendingCapitalMinorUnits + portfolio.availableWalletMinorUnits
+    ? portfolio.productivePortfolioMinorUnits +
+      portfolio.pendingCapitalMinorUnits +
+      portfolio.availableWalletMinorUnits
     : null;
   return (
     <section className="rounded-2xl border border-brand/15 bg-background p-4 sm:p-6">

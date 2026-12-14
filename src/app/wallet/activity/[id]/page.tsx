@@ -89,7 +89,12 @@ export default function ActivityDetailPage(): React.JSX.Element {
           {details.isPayout ? (
             <section className="mt-6 overflow-hidden rounded-2xl border bg-background text-center">
               <div className="bg-gradient-to-b from-emerald-50 to-white px-5 pb-7 pt-8 sm:px-10 sm:pb-8 sm:pt-9">
-                <span className="mx-auto grid size-36 place-items-center rounded-full bg-white text-emerald-700 shadow-sm" aria-hidden="true"><Check className="size-20" strokeWidth={2.5} /></span>
+                <span
+                  className="mx-auto grid size-36 place-items-center rounded-full bg-white text-emerald-700 shadow-sm"
+                  aria-hidden="true"
+                >
+                  <Check className="size-20" strokeWidth={2.5} />
+                </span>
                 <h1 className="mt-4 text-2xl font-bold tracking-tight">Congratulations!</h1>
                 <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
                   Your {details.opportunityTitle} payout is in.

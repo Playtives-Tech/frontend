@@ -223,9 +223,7 @@ export function OwnershipDashboard(): React.JSX.Element {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
       <header>
-        <h1 className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">
-          My portfolio
-        </h1>
+        <h1 className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">My portfolio</h1>
         <p className="font-sans text-[14px] text-muted-foreground">
           Track your active ownership and Wealth Collective positions.
         </p>
@@ -251,7 +249,10 @@ export function OwnershipDashboard(): React.JSX.Element {
         </div>
       </section>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <HorizontalScrollCues className="scrollbar-none flex gap-2 overflow-x-auto pb-1" ariaLabel="Portfolio filters">
+        <HorizontalScrollCues
+          className="scrollbar-none flex gap-2 overflow-x-auto pb-1"
+          ariaLabel="Portfolio filters"
+        >
           {tabs.map(({ value, label }) => (
             <button
               key={value}
@@ -300,9 +301,32 @@ export function OwnershipDashboard(): React.JSX.Element {
         )}
         {!error && visible.length === 0 && !collectiveMatchesTab && (
           <div className="rounded-2xl border bg-background p-8 text-center">
-            <h2 className="text-lg font-semibold">{tab === 'active' && structureFilter === 'ALL' ? 'Your portfolio starts here' : 'No matching positions yet'}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{tab === 'active' && structureFilter === 'ALL' ? 'Build your portfolio through co-funding, co-ownership, and Wealth Collective.' : `No ${tab} ${portfolioFilterLabel(structureFilter)}portfolio positions yet.`}</p>
-            {tab === 'active' && structureFilter === 'ALL' ? <div className="mt-5 flex flex-wrap justify-center gap-3"><Link className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white" href="/discover">Explore opportunities</Link><Link className="rounded-lg border px-4 py-2 text-sm font-semibold" href="/wealth-collectives">Explore Wealth Collective</Link></div> : null}
+            <h2 className="text-lg font-semibold">
+              {tab === 'active' && structureFilter === 'ALL'
+                ? 'Your portfolio starts here'
+                : 'No matching positions yet'}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {tab === 'active' && structureFilter === 'ALL'
+                ? 'Build your portfolio through co-funding, co-ownership, and Wealth Collective.'
+                : `No ${tab} ${portfolioFilterLabel(structureFilter)}portfolio positions yet.`}
+            </p>
+            {tab === 'active' && structureFilter === 'ALL' ? (
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <Link
+                  className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white"
+                  href="/discover"
+                >
+                  Explore opportunities
+                </Link>
+                <Link
+                  className="rounded-lg border px-4 py-2 text-sm font-semibold"
+                  href="/wealth-collectives"
+                >
+                  Explore Wealth Collective
+                </Link>
+              </div>
+            ) : null}
           </div>
         )}
         {collectiveMatchesTab && collectivePosition ? (
