@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { IconArrowLeft, IconPrinter, IconShare } from '@tabler/icons-react';
 import { getFreedomPlan } from '@/lib/services/freedom-plan-service';
 import { formatNaira } from '@/components/ownership/formatters';
+import { WealthRoadmapPrint } from './v3/wealth-roadmap-print';
 
 function money(minorUnits: number | null): string {
   return minorUnits === null ? 'No finite target' : formatNaira(minorUnits / 100);
@@ -72,7 +73,9 @@ export function PrintableFreedomPlan(): React.JSX.Element {
       {!plan.isPending && !plan.isError && !output ? (
         <p className="mx-auto max-w-3xl text-sm">Save your plan before printing it.</p>
       ) : null}
-      {output && saved ? (
+      {output && saved?.draft.v3 ? (
+        <WealthRoadmapPrint saved={saved} />
+      ) : output && saved ? (
         <article
           data-freedom-print
           className="mx-auto max-w-3xl rounded-2xl border border-border bg-background p-7 shadow-sm sm:p-10"

@@ -23,6 +23,7 @@ import { DefineGoal } from './wealth-goal-define';
 import { WealthPlan } from './wealth-plan';
 import { newV3Draft } from './wealth-plan-model';
 import { ShareGoalCard } from './share-goal-card';
+import { SavedWealthTracker } from './saved-wealth-tracker';
 
 export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.Element {
   const router = useRouter();
@@ -36,7 +37,11 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
     enabled: step === 'plan',
   });
   const goalQuery = useQuery({ queryKey: ['wealth-goal'], queryFn: getWealthGoal });
-  const portfolioQuery = useQuery({ queryKey: ['portfolio'], queryFn: getPortfolio });
+  const portfolioQuery = useQuery({
+    queryKey: ['portfolio'],
+    queryFn: getPortfolio,
+    refetchInterval: step === 'plan' ? 60_000 : false,
+  });
   const holdingsQuery = useQuery({
     queryKey: ['freedom-external-holdings'],
     queryFn: getExternalHoldings,
@@ -46,6 +51,7 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
   const [ready, setReady] = useState(false);
   const [outputs, setOutputs] = useState<PlanOutputs | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState('');
   const storageKey = userId ? `playtives-wealth-plan-v3:${userId}` : null;
   const holdingsTotal = useMemo(
@@ -171,6 +177,7 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
         hasIncomeAssumption ? 'ACTIVE' : 'DRAFT',
       );
       queryClient.setQueryData(['freedom-plan'], saved);
+      setEditing(false);
       void queryClient.invalidateQueries({ queryKey: ['freedom-plan-history'] });
       setOutputs(saved.outputs);
       if (storageKey) window.sessionStorage.removeItem(storageKey);
@@ -210,7 +217,9 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
             <p className="mt-1 text-sm text-muted-foreground">
               {step === 'define'
                 ? 'Start with the monthly income you want.'
-                : 'A simple, editable view of your goal and investment plan.'}
+                : planQuery.data?.draft.v3 && !editing
+                  ? 'Follow your monthly commitment and see your progress.'
+                  : 'Build a plan you can follow each month.'}
             </p>
           </div>
           {step === 'plan' ? (
@@ -250,6 +259,13 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
           onContinue={openPlan}
           suggestedGoals={configQuery.data?.settings.suggestedGoals}
         />
+      ) : planQuery.data?.draft.v3 && !editing ? (
+        <SavedWealthTracker
+          saved={planQuery.data}
+          portfolio={portfolioQuery.data!}
+          name={memberName}
+          onEdit={() => setEditing(true)}
+        />
       ) : (
         <WealthPlan
           draft={draft}
@@ -267,40 +283,51 @@ export function WealthGoalV3({ step }: { step: 'define' | 'plan' }): React.JSX.E
         </p>
       ) : null}
       {step === 'plan' &&
+      (!planQuery.data?.draft.v3 || editing) &&
       ready &&
       !portfolioQuery.isError &&
       !portfolioQuery.isPending &&
       !holdingsQuery.isError &&
       !holdingsQuery.isPending ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/financial-freedom/define"
-            className="rounded-xl border border-border px-4 py-3 text-sm font-semibold"
-          >
-            Back
-          </Link>
-          <button
-            type="button"
-            onClick={() => void save()}
-            disabled={busy}
-            className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            {busy ? 'Saving…' : 'Save my Wealth Plan'}
-          </button>
-          <Link
-            href="/financial-freedom/print"
-            className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold"
-          >
-            <IconPrinter size={17} /> Print or PDF
-          </Link>
-          {planQuery.data?.draft.v3 ? (
-            <ShareGoalCard
-              name={memberName}
-              goalMinorUnits={planQuery.data.savedOutputs.goalMinorUnits}
-              targetMinorUnits={planQuery.data.savedOutputs.freedomNumberMinorUnits}
-            />
-          ) : null}
-        </div>
+        <section className="rounded-2xl border border-brand/20 bg-brand/5 p-5 sm:p-7">
+          <p className="text-xs font-bold uppercase tracking-widest text-brand">6. My next step</p>
+          <h2 className="mt-2 text-lg font-bold">
+            Commit to {formatNaira((outputs?.plannedMonthlyMinorUnits ?? 0) / 100)} each month
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Save this plan to track actual investments against your commitment. Saving does not move
+            funds.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Link
+              href="/financial-freedom/define"
+              className="rounded-xl border border-border px-4 py-3 text-sm font-semibold"
+            >
+              Back
+            </Link>
+            <button
+              type="button"
+              onClick={() => void save()}
+              disabled={busy}
+              className="rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {busy ? 'Saving…' : 'Save my Wealth Plan'}
+            </button>
+            <Link
+              href="/financial-freedom/print"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold"
+            >
+              <IconPrinter size={17} /> Print or PDF
+            </Link>
+            {planQuery.data?.draft.v3 ? (
+              <ShareGoalCard
+                name={memberName}
+                goalMinorUnits={planQuery.data.savedOutputs.goalMinorUnits}
+                targetMinorUnits={planQuery.data.savedOutputs.freedomNumberMinorUnits}
+              />
+            ) : null}
+          </div>
+        </section>
       ) : null}
       {step === 'plan' && historyQuery.data?.length ? (
         <details className="rounded-2xl border border-border bg-background p-5 text-sm sm:p-6">
