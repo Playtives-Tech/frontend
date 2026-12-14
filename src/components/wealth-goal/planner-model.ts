@@ -1,4 +1,12 @@
 export type PlannerDraft = {
+  v3?: {
+    settingsVersion?: number;
+    contributionFrequency?: 'daily' | 'weekly' | 'monthly';
+    externalMinorUnits: number;
+    annualCashIncomePercent: number | null;
+    cashWithdrawalPercent: number;
+    annualReturns: Record<string, number | null>;
+  };
   monthlyGoal: string;
   expenses: Record<string, string>;
   yieldPercent: string;

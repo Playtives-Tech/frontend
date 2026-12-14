@@ -35,6 +35,7 @@ export function WealthGoalCard(): React.JSX.Element {
       if (userId) {
         try {
           window.localStorage.removeItem(`playtives-freedom-planner-draft:${userId}`);
+          window.sessionStorage.removeItem(`playtives-wealth-plan-v3:${userId}`);
         } catch {
           /* The account copy has already been cleared. */
         }
@@ -57,10 +58,10 @@ export function WealthGoalCard(): React.JSX.Element {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <IconTargetArrow className="size-5 text-brand" stroke={1.8} aria-hidden="true" />
-          <h2 className="text-base font-semibold">Financial Freedom Planner</h2>
+          <h2 className="text-base font-semibold">My Wealth Goal</h2>
         </div>
         <Link
-          href="/financial-freedom"
+          href={plan.data?.draft.v3 ? '/financial-freedom/plan' : '/financial-freedom'}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/5 px-3 text-xs font-semibold text-brand transition hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {monthlyGoal ? 'View plan' : 'Set goal'}{' '}

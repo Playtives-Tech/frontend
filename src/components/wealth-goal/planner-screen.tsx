@@ -509,7 +509,7 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
                           : 'Net cash yield'
                       }
                       value={
-                        calculated
+                        calculated?.monthlyYieldPercent != null
                           ? `${calculated.monthlyYieldPercent.toFixed(2)}%`
                           : validYield
                             ? `${yieldPercent}%`
@@ -520,7 +520,7 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
                     <LabelValue
                       label="Simple annual equivalent"
                       value={
-                        calculated ? `${calculated.annualSimpleYieldPercent.toFixed(2)}%` : '—'
+                        calculated?.annualSimpleYieldPercent != null ? `${calculated.annualSimpleYieldPercent.toFixed(2)}%` : '—'
                       }
                     />
                   </div>
@@ -906,7 +906,7 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
                       <LabelValue
                         label="Blended net cash yield"
                         value={
-                          calculated
+                          calculated?.monthlyYieldPercent != null
                             ? `${calculated.monthlyYieldPercent.toFixed(2)}%`
                             : 'Calculating…'
                         }

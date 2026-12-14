@@ -34,6 +34,7 @@ export type Portfolio = Readonly<{
   pendingSettlementMinorUnits: number;
   availableWalletMinorUnits: number;
   confirmedReturnsMinorUnits: number;
+  recentWalletEarningsMinorUnits?: number;
   activePositionCount: number;
   wealthBuilderScore: Readonly<{
     score: number;

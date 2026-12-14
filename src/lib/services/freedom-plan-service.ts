@@ -3,6 +3,14 @@ import type { PlannerDraft } from '@/components/wealth-goal/planner-model';
 import type { WealthGoal } from './wealth-goal-service';
 
 export type PlanOutputs = {
+  v3?: {
+    currentWealthMinorUnits: number;
+    externalMinorUnits: number;
+    estimatedAnnualGrowthPercent: number | null;
+    annualCashIncomePercent: number | null;
+    effectiveSpendableIncomePercent: number | null;
+    methodology: string;
+  };
   configVersion: number;
   currency: 'NGN';
   goalMinorUnits: number;
@@ -13,8 +21,8 @@ export type PlanOutputs = {
   plannedMonthlyMinorUnits: number;
   arrivalMonths: number | null;
   capitalProgressPercent: number | null;
-  monthlyYieldPercent: number;
-  annualSimpleYieldPercent: number;
+  monthlyYieldPercent: number | null;
+  annualSimpleYieldPercent: number | null;
   yieldSource: 'INCOME_MIX' | 'SINGLE_ASSUMPTION';
   incomeBreakdown: Array<{
     category: string;
@@ -51,6 +59,20 @@ export type SavedFreedomPlan = {
   migratedFrom: 'LEGACY_WEALTH_GOAL' | null;
   updatedAt: string;
 };
+
+export type FreedomPlanHistoryEntry = {
+  version: number;
+  savedAt: string;
+  goalMinorUnits: number;
+  freedomNumberMinorUnits: number | null;
+  plannedMonthlyMinorUnits: number;
+};
+
+export function getFreedomPlanHistory(): Promise<FreedomPlanHistoryEntry[]> {
+  return api<FreedomPlanHistoryEntry[]>('/v1/member/freedom-plan/history', {
+    cache: 'no-store',
+  });
+}
 
 export function getFreedomPlan(): Promise<SavedFreedomPlan | null> {
   return api<SavedFreedomPlan | null>('/v1/member/freedom-plan', { cache: 'no-store' });
