@@ -35,13 +35,6 @@ export function register(input: RegistrationInput): Promise<RegistrationResponse
   });
 }
 
-export function reserveMemberCode(email: string): Promise<{ memberCode: string }> {
-  return api('/v1/auth/member-code/reserve', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  });
-}
-
 export function verifyEmail(token: string): Promise<{ message: string }> {
   return api<{ message: string }>('/v1/auth/email/verify', {
     method: 'POST',
