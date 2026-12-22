@@ -10,10 +10,15 @@ export function formatCollectiveMoney(amountMinorUnits: number): string {
   }).format(amountMinorUnits / 100);
 }
 
-export function formatCollectiveActivityAmount(item: { type: string; amountMinorUnits: number }): string {
+export function formatCollectiveActivityAmount(item: {
+  type: string;
+  amountMinorUnits: number;
+}): string {
   const amount = formatCollectiveMoney(item.amountMinorUnits);
-  if (['SCHEDULED_CYCLE_CONTRIBUTION', 'CYCLE_LOSS_ATTRIBUTED'].includes(item.type)) return `−${amount}`;
-  if (['CYCLE_RETURN', 'EARLY_EXIT_SETTLED', 'CYCLE_PROFIT_ATTRIBUTED'].includes(item.type)) return `+${amount}`;
+  if (['SCHEDULED_CYCLE_CONTRIBUTION', 'CYCLE_LOSS_ATTRIBUTED'].includes(item.type))
+    return `−${amount}`;
+  if (['CYCLE_RETURN', 'EARLY_EXIT_SETTLED', 'CYCLE_PROFIT_ATTRIBUTED'].includes(item.type))
+    return `+${amount}`;
   return amount;
 }
 

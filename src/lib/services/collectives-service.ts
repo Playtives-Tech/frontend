@@ -256,7 +256,10 @@ export function updateCollectiveContributionPlan(
     body: JSON.stringify(input),
   });
 }
-export function updateCollectiveGoal(input: { targetMinorUnits: number | null; targetAt?: string | null }): Promise<CollectiveWallet> {
+export function updateCollectiveGoal(input: {
+  targetMinorUnits: number | null;
+  targetAt?: string | null;
+}): Promise<CollectiveWallet> {
   return api('/v1/collectives/goal', { method: 'PATCH', body: JSON.stringify(input) });
 }
 export type CollectiveLeaderboard = Readonly<{
@@ -269,7 +272,11 @@ export type CollectiveLeaderboard = Readonly<{
 export function getCollectiveLeaderboard(page = 1): Promise<CollectiveLeaderboard> {
   return api(`/v1/collectives/leaderboard?page=${page}`, { cache: 'no-store' });
 }
-export function updateCollectiveLeaderboard(input: { optIn: boolean; identity: 'INITIAL' | 'NICKNAME' | 'ANONYMOUS'; nickname?: string }): Promise<CollectiveWallet> {
+export function updateCollectiveLeaderboard(input: {
+  optIn: boolean;
+  identity: 'INITIAL' | 'NICKNAME' | 'ANONYMOUS';
+  nickname?: string;
+}): Promise<CollectiveWallet> {
   return api('/v1/collectives/leaderboard', { method: 'PATCH', body: JSON.stringify(input) });
 }
 export function scheduleCollectiveContribution(

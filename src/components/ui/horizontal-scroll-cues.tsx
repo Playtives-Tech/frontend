@@ -11,7 +11,13 @@ type Props = Readonly<{
   surfaceClassName?: string;
 }>;
 
-export function HorizontalScrollCues({ children, className, ariaLabel, role, surfaceClassName = 'bg-background' }: Props): React.JSX.Element {
+export function HorizontalScrollCues({
+  children,
+  className,
+  ariaLabel,
+  role,
+  surfaceClassName = 'bg-background',
+}: Props): React.JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -34,16 +40,32 @@ export function HorizontalScrollCues({ children, className, ariaLabel, role, sur
 
   return (
     <div className={`relative min-w-0 max-w-full overflow-hidden rounded-xl ${surfaceClassName}`}>
-      <div ref={scrollRef} onScroll={updateCues} role={role} aria-label={ariaLabel} className={`${className} ${canScrollLeft ? 'scroll-cue-left' : ''} ${canScrollRight ? 'scroll-cue-right' : ''}`}>
+      <div
+        ref={scrollRef}
+        onScroll={updateCues}
+        role={role}
+        aria-label={ariaLabel}
+        className={`${className} ${canScrollLeft ? 'scroll-cue-left' : ''} ${canScrollRight ? 'scroll-cue-right' : ''}`}
+      >
         {children}
       </div>
       {canScrollLeft ? (
-        <button type="button" aria-label={`Scroll ${ariaLabel.toLowerCase()} left`} onClick={() => scrollRef.current?.scrollBy({ left: -180, behavior: 'smooth' })} className="absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-start pl-1 text-brand/70 sm:hidden">
+        <button
+          type="button"
+          aria-label={`Scroll ${ariaLabel.toLowerCase()} left`}
+          onClick={() => scrollRef.current?.scrollBy({ left: -180, behavior: 'smooth' })}
+          className="absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-start pl-1 text-brand/70 sm:hidden"
+        >
           <IconChevronLeft className="size-5" stroke={2} />
         </button>
       ) : null}
       {canScrollRight ? (
-        <button type="button" aria-label={`Scroll ${ariaLabel.toLowerCase()} right`} onClick={() => scrollRef.current?.scrollBy({ left: 180, behavior: 'smooth' })} className="absolute inset-y-0 right-0 z-10 flex w-9 items-center justify-end pr-1 text-brand/70 sm:hidden">
+        <button
+          type="button"
+          aria-label={`Scroll ${ariaLabel.toLowerCase()} right`}
+          onClick={() => scrollRef.current?.scrollBy({ left: 180, behavior: 'smooth' })}
+          className="absolute inset-y-0 right-0 z-10 flex w-9 items-center justify-end pr-1 text-brand/70 sm:hidden"
+        >
           <IconChevronRight className="size-5" stroke={2} />
         </button>
       ) : null}

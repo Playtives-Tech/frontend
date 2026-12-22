@@ -56,7 +56,13 @@ export function AgreementPreview({
       </div>
       <button
         type="button"
-        onClick={() => { setIsOpen(true); trackEvent('opportunity_agreement_viewed', opportunityId ? { opportunity_id: opportunityId } : {}); }}
+        onClick={() => {
+          setIsOpen(true);
+          trackEvent(
+            'opportunity_agreement_viewed',
+            opportunityId ? { opportunity_id: opportunityId } : {},
+          );
+        }}
         className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-brand/25 bg-brand/5 px-4 text-sm font-semibold text-brand transition hover:bg-brand hover:text-brand-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:w-auto"
       >
         <FileText className="size-4" />

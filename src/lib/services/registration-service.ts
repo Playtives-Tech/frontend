@@ -35,13 +35,6 @@ export function register(input: RegistrationInput): Promise<RegistrationResponse
   });
 }
 
-export function reserveMemberCode(email: string): Promise<{ memberCode: string }> {
-  return api('/v1/auth/member-code/reserve', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  });
-}
-
 export function verifyEmail(token: string): Promise<{ message: string }> {
   return api<{ message: string }>('/v1/auth/email/verify', {
     method: 'POST',
@@ -70,10 +63,7 @@ export function resetPassword(token: string, newPassword: string): Promise<{ mes
   });
 }
 
-export function login(
-  email: string,
-  password: string,
-): Promise<{
+export type LoginSuccess = {
   accessToken: string;
   user: {
     id: string;
@@ -90,11 +80,25 @@ export function login(
     participationAccessApproved: boolean;
     participationAccessExpiresAt: string | null;
   };
-  wallet: WalletSummary;
-}> {
+  wallet?: WalletSummary;
+};
+
+export type LoginMfaChallenge = {
+  mfaRequired: true;
+  challengeToken: string;
+};
+
+export function login(email: string, password: string): Promise<LoginSuccess | LoginMfaChallenge> {
   return api('/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export function verifyLoginMfa(challengeToken: string, code: string): Promise<LoginSuccess> {
+  return api('/v1/auth/mfa/verify', {
+    method: 'POST',
+    body: JSON.stringify({ challengeToken, code }),
   });
 }
 

@@ -28,12 +28,18 @@ export type PortfolioPosition = Readonly<{
 
 export type Portfolio = Readonly<{
   productivePortfolioMinorUnits: number;
+  investedThisMonthMinorUnits?: number;
+  investedThisMonthByCategoryMinorUnits?: Readonly<
+    Record<'funding' | 'ownership' | 'collective', number>
+  >;
+  investedThisMonthStartedAt?: string;
   pendingCapitalMinorUnits: number;
   pendingDeploymentMinorUnits: number;
   pendingStartMinorUnits: number;
   pendingSettlementMinorUnits: number;
   availableWalletMinorUnits: number;
   confirmedReturnsMinorUnits: number;
+  recentWalletEarningsMinorUnits?: number;
   activePositionCount: number;
   wealthBuilderScore: Readonly<{
     score: number;

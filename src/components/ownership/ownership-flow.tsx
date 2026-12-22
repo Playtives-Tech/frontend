@@ -25,7 +25,10 @@ export function OwnershipFlow({ opportunity }: OwnershipFlowProps): React.JSX.El
         onQuantityChange={setQuantity}
         rolloverElection={rolloverElection}
         onRolloverElectionChange={setRolloverElection}
-        onContinue={() => { trackEvent('opportunity_units_selected', { opportunity_id: opportunity._id }); setStep('checkout'); }}
+        onContinue={() => {
+          trackEvent('opportunity_units_selected', { opportunity_id: opportunity._id });
+          setStep('checkout');
+        }}
         onBack={() => setStep('overview')}
       />
     );
@@ -44,7 +47,17 @@ export function OwnershipFlow({ opportunity }: OwnershipFlowProps): React.JSX.El
   return (
     <OpportunityOverview
       opportunity={opportunity}
-      onContinue={canAcquire ? () => { trackEvent('opportunity_participation_started', { opportunity_id: opportunity._id, product_type: opportunity.opportunityStructure }); setStep('positions'); } : undefined}
+      onContinue={
+        canAcquire
+          ? () => {
+              trackEvent('opportunity_participation_started', {
+                opportunity_id: opportunity._id,
+                product_type: opportunity.opportunityStructure,
+              });
+              setStep('positions');
+            }
+          : undefined
+      }
     />
   );
 }

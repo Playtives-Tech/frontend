@@ -1,7 +1,8 @@
 import { api } from './api';
 import { env } from './env';
 
-export type OpportunityStatus = 'PUBLISHED' | 'COMPLETED' | 'CANCELLED' | 'INTEREST_OPEN' | 'INTEREST_CLOSED';
+export type OpportunityStatus =
+  'PUBLISHED' | 'COMPLETED' | 'CANCELLED' | 'INTEREST_OPEN' | 'INTEREST_CLOSED';
 export type ReturnSchedule = 'MONTHLY' | 'YEARLY' | 'AT_MATURITY';
 export type InterestCurrency = 'NGN' | 'GBP' | 'USD';
 export type AssetLifecycleStatus =
@@ -110,7 +111,15 @@ export type Opportunity = Readonly<{
   currentMilestone: string;
   nextMilestone: string;
   acquisitionStatus: 'OPEN' | 'FULLY_FUNDED' | 'CLOSED' | 'COMMENCED';
-  memberStatus?: 'COMING_SOON' | 'OPEN' | 'FULLY_FUNDED' | 'AWAITING_DEPLOYMENT' | 'ACTIVE' | 'AWAITING_SETTLEMENT' | 'COMPLETED' | 'CANCELLED';
+  memberStatus?:
+    | 'COMING_SOON'
+    | 'OPEN'
+    | 'FULLY_FUNDED'
+    | 'AWAITING_DEPLOYMENT'
+    | 'ACTIVE'
+    | 'AWAITING_SETTLEMENT'
+    | 'COMPLETED'
+    | 'CANCELLED';
   executionProgress: OpportunityExecutionProgress | null;
   executionCustomSteps?: ReadonlyArray<{
     _id: string;
@@ -175,9 +184,12 @@ export function getOpportunities(): Promise<Opportunity[]> {
 }
 
 export function getOpportunity(slug: string): Promise<Opportunity> {
-  return api<Opportunity>(`/v1/member/opportunities/${encodeURIComponent(slug)}?fresh=${Date.now()}`, {
-    cache: 'no-store',
-  });
+  return api<Opportunity>(
+    `/v1/member/opportunities/${encodeURIComponent(slug)}?fresh=${Date.now()}`,
+    {
+      cache: 'no-store',
+    },
+  );
 }
 
 export function getOpportunityUpdates(slug: string): Promise<OpportunityUpdate[]> {
@@ -326,9 +338,12 @@ export function formatOwnershipModel(structure: OpportunityStructure): string {
 }
 
 export function isOpportunityOpenForAcquisition(opportunity: Opportunity): boolean {
-  return opportunity.acquisitionStatus === 'OPEN' &&
+  return (
+    opportunity.acquisitionStatus === 'OPEN' &&
     (!opportunity.memberStatus || opportunity.memberStatus === 'OPEN') &&
-    (!opportunity.memberAvailabilityDate || Date.parse(opportunity.memberAvailabilityDate) <= Date.now());
+    (!opportunity.memberAvailabilityDate ||
+      Date.parse(opportunity.memberAvailabilityDate) <= Date.now())
+  );
 }
 
 export function formatOpportunityTerm(opportunity: Opportunity): string {

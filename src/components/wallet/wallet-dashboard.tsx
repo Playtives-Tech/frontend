@@ -1,8 +1,13 @@
 'use client';
 
 import {
-  IconArrowRight, IconArrowUpRight, IconBuildingBank,
-  IconChartLine, IconPlus, IconWallet,
+  IconArrowRight,
+  IconArrowUpRight,
+  IconBuildingBank,
+  IconChartLine,
+  IconCalendarStats,
+  IconPlus,
+  IconWallet,
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import { BalanceAmount } from '@/components/ui/balance-amount';
@@ -23,7 +28,9 @@ export function WalletDashboard(): React.JSX.Element {
   const accounts = useProfileStore((state) => state.accounts);
   const setAccounts = useProfileStore((state) => state.setAccounts);
   const isCommunity = useAuthStore((state) => state.user?.memberStatus === 'community');
-  useEffect(() => { trackEvent('wallet_viewed'); }, []);
+  useEffect(() => {
+    trackEvent('wallet_viewed');
+  }, []);
   useEffect(() => {
     void getWallet()
       .then(setRemoteWallet)
@@ -34,7 +41,7 @@ export function WalletDashboard(): React.JSX.Element {
     if (!isCommunity) {
       void listBankAccounts()
         .then(setAccounts)
-        .catch(() => undefined)
+        .catch(() => undefined);
     }
   }, [isCommunity, setAccounts]);
   const walletBalance = remoteWallet ? remoteWallet.deposit.availableBalanceMinorUnits / 100 : 0;
@@ -57,9 +64,7 @@ export function WalletDashboard(): React.JSX.Element {
       <section className="mt-5 min-w-0 overflow-hidden rounded-2xl border border-brand/15 bg-brand/[0.035] p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-muted-foreground">
-              Available balance
-            </p>
+            <p className="text-sm font-medium text-muted-foreground">Available balance</p>
             <div className="mt-1 min-w-0 break-all font-sans text-[clamp(1.5rem,5vw,2.25rem)] font-semibold tracking-tight text-foreground">
               {remoteWallet ? <BalanceAmount value={formatNaira(balance)} toggle /> : '—'}
             </div>
@@ -84,16 +89,34 @@ export function WalletDashboard(): React.JSX.Element {
             </p>
           </div>
         </div>
-
       </section>
+
+      <Link href="/wallet/annual-report" className="mt-5 flex items-center gap-3 rounded-2xl border border-brand/15 bg-brand/[0.035] p-4 transition hover:border-brand/40 hover:bg-brand/[0.07]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><IconCalendarStats className="size-5" stroke={1.7} /></span>
+        <span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">Your financial year</strong><small className="mt-0.5 block text-xs text-muted-foreground">Explore deposits, opportunities and returns by month</small></span>
+        <IconArrowRight className="size-4 shrink-0 text-brand" />
+      </Link>
 
       <section className="mt-5" aria-label="Wallet actions">
         <div className="flex flex-col gap-2 min-[420px]:flex-row">
           {[
             { href: '/wallet/deposit', label: 'Fund wallet', Icon: IconPlus, primary: true },
-            ...(!isCommunity ? [{ href: '/wallet/withdraw', label: 'Withdraw funds', Icon: IconArrowUpRight, primary: false }] : []),
+            ...(!isCommunity
+              ? [
+                  {
+                    href: '/wallet/withdraw',
+                    label: 'Withdraw funds',
+                    Icon: IconArrowUpRight,
+                    primary: false,
+                  },
+                ]
+              : []),
           ].map(({ href, label, Icon, primary }) => (
-            <Link key={href} href={href} className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition hover:shadow-sm ${primary ? 'border-brand bg-brand text-white hover:bg-brand/90' : 'border-brand/20 bg-background text-brand hover:bg-brand/5'}`}>
+            <Link
+              key={href}
+              href={href}
+              className={`flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition hover:shadow-sm ${primary ? 'border-brand bg-brand text-white hover:bg-brand/90' : 'border-brand/20 bg-background text-brand hover:bg-brand/5'}`}
+            >
               <Icon className="size-5 shrink-0" stroke={1.8} aria-hidden="true" />
               <span>{label}</span>
             </Link>
@@ -104,12 +127,21 @@ export function WalletDashboard(): React.JSX.Element {
       <section className="mt-5" aria-labelledby="money-status-title">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 id="money-status-title" className="text-base font-semibold">Portfolio funds</h2>
+            <h2 id="money-status-title" className="text-base font-semibold">
+              Portfolio funds
+            </h2>
           </div>
-          <Link href="/ownership" className="shrink-0 text-xs font-semibold text-brand hover:underline">View portfolio</Link>
+          <Link
+            href="/ownership"
+            className="shrink-0 text-xs font-semibold text-brand hover:underline"
+          >
+            View portfolio
+          </Link>
         </div>
         {portfolioError ? (
-          <p className="mt-3 rounded-xl border p-4 text-xs text-muted-foreground">Portfolio amounts are unavailable right now.</p>
+          <p className="mt-3 rounded-xl border p-4 text-xs text-muted-foreground">
+            Portfolio amounts are unavailable right now.
+          </p>
         ) : (
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {[
@@ -119,7 +151,13 @@ export function WalletDashboard(): React.JSX.Element {
             ].map((item) => (
               <div key={item.label} className="min-w-0 rounded-xl border bg-background p-3.5">
                 <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
-                <p className="mt-1 break-all text-base font-semibold">{item.amount === undefined ? '—' : <BalanceAmount value={formatNaira(item.amount / 100)} />}</p>
+                <p className="mt-1 break-all text-base font-semibold">
+                  {item.amount === undefined ? (
+                    '—'
+                  ) : (
+                    <BalanceAmount value={formatNaira(item.amount / 100)} />
+                  )}
+                </p>
               </div>
             ))}
           </div>
@@ -143,7 +181,11 @@ export function WalletDashboard(): React.JSX.Element {
             href="/profile/bank-account"
             className="mt-3 flex items-center gap-3 rounded-xl border bg-background p-3.5 transition hover:border-brand/30 hover:shadow-sm"
           >
-            <IconBuildingBank className="size-6 shrink-0 text-brand" stroke={1.8} aria-hidden="true" />
+            <IconBuildingBank
+              className="size-6 shrink-0 text-brand"
+              stroke={1.8}
+              aria-hidden="true"
+            />
             <span className="min-w-0 flex-1">
               <strong className="block text-[13px]">
                 {account ? `${account.bank} · •••• ${account.last4}` : 'Add a bank account'}

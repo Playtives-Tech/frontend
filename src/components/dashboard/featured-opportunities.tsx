@@ -1,6 +1,11 @@
 'use client';
 
-import { IconArrowRight as ArrowRight, IconChevronLeft, IconChevronRight, IconCompass as Compass } from '@tabler/icons-react';
+import {
+  IconArrowRight as ArrowRight,
+  IconChevronLeft,
+  IconChevronRight,
+  IconCompass as Compass,
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { OpportunityCard } from '@/components/opportunities/opportunity-card';
 import { useEffect, useRef, useState } from 'react';
@@ -61,12 +66,22 @@ export function FeaturedOpportunities(): React.JSX.Element {
 
         <div className="flex items-center gap-2">
           {canScrollLeft ? (
-            <button type="button" onClick={() => scrollCards(-1)} aria-label="Scroll opportunities left" className="grid size-8 place-items-center rounded-full border border-brand/20 text-brand transition hover:bg-brand/5">
+            <button
+              type="button"
+              onClick={() => scrollCards(-1)}
+              aria-label="Scroll opportunities left"
+              className="grid size-8 place-items-center rounded-full border border-brand/20 text-brand transition hover:bg-brand/5"
+            >
               <IconChevronLeft className="size-4" stroke={1.8} />
             </button>
           ) : null}
           {canScrollRight ? (
-            <button type="button" onClick={() => scrollCards(1)} aria-label="Scroll opportunities right" className="grid size-8 place-items-center rounded-full border border-brand/20 text-brand transition hover:bg-brand/5">
+            <button
+              type="button"
+              onClick={() => scrollCards(1)}
+              aria-label="Scroll opportunities right"
+              className="grid size-8 place-items-center rounded-full border border-brand/20 text-brand transition hover:bg-brand/5"
+            >
               <IconChevronRight className="size-4" stroke={1.8} />
             </button>
           ) : null}
@@ -81,12 +96,16 @@ export function FeaturedOpportunities(): React.JSX.Element {
       </div>
 
       {featuredOpportunities.length > 0 ? (
-        <div ref={railRef} onScroll={() => {
-          const rail = railRef.current;
-          if (!rail) return;
-          setCanScrollLeft(rail.scrollLeft > 2);
-          setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2);
-        }} className="scrollbar-none -mx-4 mt-3 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8">
+        <div
+          ref={railRef}
+          onScroll={() => {
+            const rail = railRef.current;
+            if (!rail) return;
+            setCanScrollLeft(rail.scrollLeft > 2);
+            setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 2);
+          }}
+          className="scrollbar-none -mx-4 mt-3 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+        >
           {featuredOpportunities.slice(0, 8).map((opportunity) => (
             <div key={opportunity.slug} className="snap-start">
               <OpportunityCard opportunity={opportunity} variant="compact" />

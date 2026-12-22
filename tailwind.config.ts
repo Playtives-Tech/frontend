@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+const appFont = ['var(--font-sans)', 'system-ui', 'sans-serif'];
 const config: Config = {
   darkMode: 'class',
   content: ['./src/**/*.{ts,tsx}'],
@@ -19,10 +20,11 @@ const config: Config = {
         brand: { DEFAULT: 'hsl(var(--brand))', foreground: 'hsl(var(--brand-foreground))' },
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        heading: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        sans: appFont,
+        heading: appFont,
+        serif: appFont,
+        mono: appFont,
+        geist: ['var(--font-geist)', 'system-ui', 'sans-serif'],
         wordmark: ['var(--font-wordmark)', 'serif'],
       },
       spacing: { 18: '4.5rem', 22: '5.5rem', 30: '7.5rem' },

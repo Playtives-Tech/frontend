@@ -121,7 +121,12 @@ export function PositionSelector({
               >
                 <Minus className="size-3" />
               </button>
-              <UnitQuantityInput quantity={quantity} minimum={minimum} maximum={maximum} onQuantityChange={onQuantityChange} />
+              <UnitQuantityInput
+                quantity={quantity}
+                minimum={minimum}
+                maximum={maximum}
+                onQuantityChange={onQuantityChange}
+              />
               <button
                 type="button"
                 onClick={() => onQuantityChange(Math.min(maximum, quantity + 1))}

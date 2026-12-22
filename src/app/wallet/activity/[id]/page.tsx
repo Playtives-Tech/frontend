@@ -5,22 +5,26 @@ import {
   IconCircleCheck as CheckCircle2,
   IconClock as Clock3,
   IconCopy as Copy,
-  IconEye as Eye,
-  IconEyeOff as EyeOff,
-  IconShare2 as Share2,
+  IconDownload as Download,
 } from '@tabler/icons-react';
 import { useParams } from 'next/navigation';
+import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
 import { notify } from '@/lib/notify';
 import { getOwnership } from '@/lib/services/ownership-service';
 import { getActivityLog, type ActivityLog } from '@/lib/services/wallet-service';
+import { getPayoutReceipt, type PayoutReceipt } from '@/lib/services/payout-receipt-service';
+import { createPayoutReceiptImage } from '@/lib/payout-receipt-image';
 
 export default function ActivityDetailPage(): React.JSX.Element {
   const params = useParams<{ id: string }>();
   const [activity, setActivity] = useState<ActivityLog | null>(null);
   const [error, setError] = useState('');
-  const [showSharedAmount, setShowSharedAmount] = useState(true);
+  const [receipt, setReceipt] = useState<PayoutReceipt | null>(null);
+  const [receiptImage, setReceiptImage] = useState<string | null>(null);
+  const [receiptPng, setReceiptPng] = useState<Blob | null>(null);
+  const [receiptError, setReceiptError] = useState('');
   const [isSharing, setIsSharing] = useState(false);
 
   useEffect(() => {
@@ -48,24 +52,54 @@ export default function ActivityDetailPage(): React.JSX.Element {
 
   const details = useMemo(() => (activity ? getActivityDetails(activity) : null), [activity]);
 
+  useEffect(() => {
+    if (
+      !activity ||
+      !['OWNERSHIP_RETURN_CREDITED', 'MATURITY_PRINCIPAL_CREDITED'].includes(activity.action)
+    )
+      return;
+    let active = true;
+    void getPayoutReceipt(activity._id)
+      .then(async (data) => {
+        const image = await createPayoutReceiptImage(data);
+        if (!active) return;
+        setReceipt(data);
+        setReceiptPng(image.png);
+        setReceiptImage(URL.createObjectURL(image.png));
+      })
+      .catch((cause) => {
+        if (active)
+          setReceiptError(cause instanceof Error ? cause.message : 'Could not load payout receipt');
+      });
+    return () => {
+      active = false;
+    };
+  }, [activity]);
+
+  useEffect(
+    () => () => {
+      if (receiptImage) URL.revokeObjectURL(receiptImage);
+    },
+    [receiptImage],
+  );
+
   const shareCelebration = async () => {
-    if (!details) return;
+    if (!receiptPng || !receipt) return;
     setIsSharing(true);
     try {
-      const blob = await createPayoutSnapshot(details, showSharedAmount);
-      const file = new File([blob], `playtives-payout-${activity?._id ?? 'receipt'}.png`, {
+      const file = new File([receiptPng], `${receipt.receiptNo.toLowerCase()}.png`, {
         type: 'image/png',
       });
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(receiptPng);
       const link = document.createElement('a');
       link.href = url;
       link.download = file.name;
       link.click();
-      URL.revokeObjectURL(url);
-      notify.success('Receipt downloaded as PNG');
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify.success('Payout receipt downloaded as PNG');
     } catch (shareError) {
       if (shareError instanceof DOMException && shareError.name === 'AbortError') return;
-      notify.error('The receipt snapshot could not be shared');
+      notify.error('The payout receipt could not be downloaded');
     } finally {
       setIsSharing(false);
     }
@@ -87,57 +121,43 @@ export default function ActivityDetailPage(): React.JSX.Element {
       ) : (
         <>
           {details.isPayout ? (
-            <section className="mt-6 overflow-hidden rounded-2xl border bg-background text-center">
-              <div className="bg-gradient-to-b from-emerald-50 to-white px-5 pb-7 pt-8 sm:px-10 sm:pb-8 sm:pt-9">
-                <span className="mx-auto grid size-36 place-items-center rounded-full bg-white text-emerald-700 shadow-sm" aria-hidden="true"><Check className="size-20" strokeWidth={2.5} /></span>
-                <h1 className="mt-4 text-2xl font-bold tracking-tight">Congratulations!</h1>
-                <p className="mx-auto mt-3 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
-                  Your {details.opportunityTitle} payout is in.
-                </p>
-                {details.amount ? (
-                  <p
-                    className={`mt-5 text-3xl font-bold transition ${showSharedAmount ? '' : 'select-none blur-md'}`}
-                  >
-                    {details.amount}
-                  </p>
-                ) : null}
-                <p className="mt-3 text-2xl font-bold text-emerald-600">Payout Successful</p>
-                <p className="mt-2 text-sm text-muted-foreground">{details.date}</p>
-              </div>
-              <div className="flex items-center justify-between gap-4 border-t px-5 py-4 text-left sm:px-10">
-                <div>
-                  <p className="text-sm font-semibold">Show amount when sharing</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Turn off to blur the payout amount.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={showSharedAmount}
-                  onClick={() => setShowSharedAmount((value) => !value)}
-                  className={`relative h-8 w-14 shrink-0 rounded-full transition ${showSharedAmount ? 'bg-brand' : 'bg-muted-foreground/30'}`}
+            <section className="mt-6 space-y-4">
+              {receiptError ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-600"
                 >
-                  <span
-                    className={`absolute top-1 grid size-6 place-items-center rounded-full bg-white text-brand shadow transition ${showSharedAmount ? 'left-7' : 'left-1'}`}
+                  {receiptError}
+                </p>
+              ) : null}
+              {receiptImage ? (
+                <>
+                  <div className="overflow-hidden rounded-2xl border bg-[#193b2c]">
+                    <Image
+                      src={receiptImage}
+                      alt={`Verified payout receipt for ${receipt?.opportunityTitle ?? 'opportunity'}`}
+                      width={1080}
+                      height={1350}
+                      unoptimized
+                      className="h-auto w-full"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void shareCelebration()}
+                    disabled={isSharing}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground disabled:opacity-50"
                   >
-                    {showSharedAmount ? (
-                      <Eye className="size-3.5" />
-                    ) : (
-                      <EyeOff className="size-3.5" />
-                    )}
-                  </span>
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={shareCelebration}
-                disabled={isSharing}
-                className="flex w-full items-center justify-center gap-3 bg-neutral-950 px-5 py-5 text-base font-semibold text-white transition hover:bg-neutral-800"
-              >
-                <Share2 className="size-5" />
-                {isSharing ? 'Preparing receipt…' : 'Share receipt'}
-              </button>
+                    <Download className="size-5" />
+                    {isSharing ? 'Preparing PNG…' : 'Download receipt PNG'}
+                  </button>
+                </>
+              ) : !receiptError ? (
+                <div
+                  className="h-96 animate-pulse rounded-2xl bg-muted"
+                  aria-label="Loading payout receipt"
+                />
+              ) : null}
             </section>
           ) : (
             <section className="mt-6 rounded-2xl border bg-gradient-to-b from-emerald-50 to-white p-5 text-center sm:p-7">
@@ -346,95 +366,4 @@ function activityPresentation(action: string) {
         : 'bg-brand/10 text-brand',
     amountClass: incoming ? 'text-emerald-600' : outgoing ? 'text-red-600' : 'text-foreground',
   };
-}
-
-async function createPayoutSnapshot(
-  details: ReturnType<typeof getActivityDetails>,
-  showAmount: boolean,
-): Promise<Blob> {
-  const width = 1080;
-  const height = 1080;
-  const logoDataUrl = await fetchImageDataUrl('/playtives-logo-mark.png');
-  const opportunityLines = wrapSnapshotText(
-    `I just received my payout for ${details.opportunityTitle}.`,
-    46,
-  );
-  const lineMarkup = opportunityLines
-    .map(
-      (line, index) =>
-        `<text x="540" y="${365 + index * 46}" text-anchor="middle" font-size="34" fill="#667085">${escapeSvgText(line)}</text>`,
-    )
-    .join('');
-  const amountY = 365 + opportunityLines.length * 46 + 65;
-  const statusY = amountY + 100;
-  const dateY = statusY + 66;
-  const amountFilter = showAmount ? '' : ' filter="url(#blurAmount)"';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-    <defs><filter id="blurAmount"><feGaussianBlur stdDeviation="13" /></filter></defs>
-    <rect width="1080" height="1080" fill="#f7faf8" />
-    <rect x="80" y="72" width="920" height="936" rx="42" fill="#ffffff" stroke="#d9e2dc" stroke-width="3" />
-    <circle cx="540" cy="205" r="62" fill="#e8f6ef" />
-    <g transform="translate(492 157) scale(4)" fill="none" stroke="#079c61" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M5.8 11.3 2 22l10.7-3.79" />
-      <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01" />
-      <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
-      <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17" />
-      <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" />
-      <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z" />
-    </g>
-    <text x="540" y="308" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#101828">Congratulations!</text>
-    ${lineMarkup}
-    <text x="540" y="${amountY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="62" font-weight="700" fill="#101828"${amountFilter}>${escapeSvgText(details.amount ?? '')}</text>
-    <text x="540" y="${statusY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#079c61">Payout Successful</text>
-    <text x="540" y="${dateY}" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#667085">${escapeSvgText(details.date)}</text>
-    <line x1="80" y1="840" x2="1000" y2="840" stroke="#e4e7ec" stroke-width="3" />
-    <image href="${logoDataUrl}" x="424" y="881" width="48" height="51" preserveAspectRatio="xMidYMid meet" />
-    <text x="490" y="920" font-family="Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="4" fill="#197b57">PLAYTIVES</text>
-    <text x="540" y="968" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#667085">playtives.com</text>
-  </svg>`;
-  const image = new Image();
-  const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-  await new Promise<void>((resolve, reject) => {
-    image.onload = () => resolve();
-    image.onerror = () => reject(new Error('Could not render payout snapshot'));
-    image.src = svgUrl;
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  canvas.getContext('2d')?.drawImage(image, 0, 0);
-  URL.revokeObjectURL(svgUrl);
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Could not create payout snapshot'))),
-      'image/png',
-    );
-  });
-}
-
-async function fetchImageDataUrl(path: string): Promise<string> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error('Could not load receipt branding');
-  const blob = await response.blob();
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Could not load receipt branding'));
-    reader.readAsDataURL(blob);
-  });
-}
-
-function wrapSnapshotText(value: string, maximumLength: number): string[] {
-  const words = value.split(/\s+/);
-  const lines: string[] = [];
-  for (const word of words) {
-    const current = lines.at(-1);
-    if (!current || current.length + word.length + 1 > maximumLength) lines.push(word);
-    else lines[lines.length - 1] = `${current} ${word}`;
-  }
-  return lines.slice(0, 3);
-}
-
-function escapeSvgText(value: string): string {
-  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }

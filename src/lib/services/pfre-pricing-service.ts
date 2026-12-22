@@ -48,16 +48,28 @@ export type PfreMemberQuote = Readonly<{
   paymentAvailable: boolean;
 }>;
 
-export function createPfreQuote(opportunityId: string, quantity: number, revision: number): Promise<PfreMemberQuote> {
-  return api<PfreMemberQuote>(`/v1/opportunities/${encodeURIComponent(opportunityId)}/pricing-quote`, {
-    method: 'POST',
-    headers: { 'If-Match': String(revision) },
-    body: JSON.stringify({ quantity }),
-  });
+export function createPfreQuote(
+  opportunityId: string,
+  quantity: number,
+  revision: number,
+): Promise<PfreMemberQuote> {
+  return api<PfreMemberQuote>(
+    `/v1/opportunities/${encodeURIComponent(opportunityId)}/pricing-quote`,
+    {
+      method: 'POST',
+      headers: { 'If-Match': String(revision) },
+      body: JSON.stringify({ quantity }),
+    },
+  );
 }
 
 export function acceptPfreQuote(opportunityId: string, reference: string, agreementHash: string) {
-  return api<{ reference: string; status: 'ACCEPTED'; acceptedAt: string; paymentAvailable: boolean }>(
+  return api<{
+    reference: string;
+    status: 'ACCEPTED';
+    acceptedAt: string;
+    paymentAvailable: boolean;
+  }>(
     `/v1/opportunities/${encodeURIComponent(opportunityId)}/pricing-quote/${encodeURIComponent(reference)}/accept`,
     { method: 'POST', body: JSON.stringify({ acceptAgreement: true, agreementHash }) },
   );
