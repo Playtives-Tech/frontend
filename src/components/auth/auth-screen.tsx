@@ -16,7 +16,13 @@ import { useRouter } from 'next/navigation';
 import { type ComponentProps, type FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
-import { login, register, resendVerification } from '@/lib/services/registration-service';
+import {
+  login,
+  register,
+  resendVerification,
+  verifyLoginMfa,
+  type LoginSuccess,
+} from '@/lib/services/registration-service';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { ButtonLoadingContent } from '@/components/ui/loading-indicator';
 
@@ -35,7 +41,33 @@ export function AuthScreen({ mode }: Readonly<{ mode: AuthMode }>): React.JSX.El
   const [pendingRegistration, setPendingRegistration] = useState<{ email: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
   const isSignUp = mode === 'sign-up';
+
+  function completeSignIn(response: LoginSuccess): void {
+    signIn(
+      {
+        id: response.user.id,
+        name: response.user.name,
+        email: response.user.email,
+        phone: response.user.phone,
+        country: response.user.country,
+        gender: response.user.gender,
+        memberCode: response.user.memberCode,
+        memberStatus: response.user.memberStatus,
+        memberIntent: response.user.memberIntent,
+        participationAccessApproved: response.user.participationAccessApproved,
+        participationAccessExpiresAt: response.user.participationAccessExpiresAt,
+      },
+      response.accessToken,
+    );
+    notify.success(`Welcome back, ${response.user.name.split(' ')[0]}`, {
+      description: 'Your dashboard is ready.',
+    });
+    router.replace('/');
+  }
 
   useEffect(() => {
     if (!isSignUp && new URLSearchParams(window.location.search).get('community') === '1')
@@ -83,28 +115,25 @@ export function AuthScreen({ mode }: Readonly<{ mode: AuthMode }>): React.JSX.El
     setIsSubmitting(true);
     try {
       const response = await login(email.trim(), password);
-      signIn(
-        {
-          id: response.user.id,
-          name: response.user.name,
-          email: response.user.email,
-          phone: response.user.phone,
-          country: response.user.country,
-          gender: response.user.gender,
-          memberCode: response.user.memberCode,
-          memberStatus: response.user.memberStatus,
-          memberIntent: response.user.memberIntent,
-          participationAccessApproved: response.user.participationAccessApproved,
-          participationAccessExpiresAt: response.user.participationAccessExpiresAt,
-        },
-        response.accessToken,
-      );
-      notify.success(`Welcome back, ${response.user.name.split(' ')[0]}`, {
-        description: 'Your dashboard is ready.',
-      });
-      router.replace('/');
+      if ('mfaRequired' in response) {
+        setPassword('');
+        setMfaChallenge(response.challengeToken);
+      } else completeSignIn(response);
     } catch (error: unknown) {
       notify.error(error instanceof ApiError ? error.message : 'Could not sign in');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function submitMfa(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!mfaChallenge) return;
+    setIsSubmitting(true);
+    try {
+      completeSignIn(await verifyLoginMfa(mfaChallenge, mfaCode));
+    } catch (error: unknown) {
+      notify.error(error instanceof ApiError ? error.message : 'Could not verify your code');
     } finally {
       setIsSubmitting(false);
     }
@@ -151,6 +180,77 @@ export function AuthScreen({ mode }: Readonly<{ mode: AuthMode }>): React.JSX.El
               Back to sign in
             </Link>
           </div>
+        </div>
+      </AuthFrame>
+    );
+
+  if (mfaChallenge && !isSignUp)
+    return (
+      <AuthFrame>
+        <div className="w-full max-w-md rounded-3xl border bg-background p-6 text-center shadow-sm sm:p-8">
+          <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand/10 text-brand">
+            <LogIn className="size-6" />
+          </span>
+          <h1 className="mt-5 font-sans text-2xl font-bold">Verify your sign in</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {useRecovery
+              ? 'Enter one of your saved recovery codes.'
+              : 'Enter the six-digit code from your authenticator app.'}
+          </p>
+          <form onSubmit={submitMfa} className="mt-8 grid gap-4 text-left">
+            <label htmlFor="mfa-code" className="text-sm font-medium">
+              {useRecovery ? 'Recovery code' : 'Authenticator code'}
+            </label>
+            <input
+              id="mfa-code"
+              autoFocus
+              required
+              autoComplete={useRecovery ? 'off' : 'one-time-code'}
+              inputMode={useRecovery ? 'text' : 'numeric'}
+              pattern={useRecovery ? '[A-Fa-f0-9]{5}-[A-Fa-f0-9]{5}' : '[0-9]{6}'}
+              maxLength={useRecovery ? 11 : 6}
+              value={mfaCode}
+              onChange={(event) =>
+                setMfaCode(
+                  useRecovery
+                    ? event.target.value
+                        .toUpperCase()
+                        .replace(/[^A-F0-9-]/g, '')
+                        .slice(0, 11)
+                    : event.target.value.replace(/\D/g, '').slice(0, 6),
+                )
+              }
+              className="h-12 w-full rounded-xl border bg-background px-4 text-center font-mono text-lg tracking-widest outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            />
+            <button
+              type="submit"
+              disabled={isSubmitting || mfaCode.length !== (useRecovery ? 11 : 6)}
+              className="h-12 rounded-xl bg-brand text-sm font-semibold text-brand-foreground disabled:opacity-60"
+            >
+              {isSubmitting ? 'Verifying…' : 'Verify and sign in'}
+            </button>
+          </form>
+          <button
+            type="button"
+            onClick={() => {
+              setUseRecovery((value) => !value);
+              setMfaCode('');
+            }}
+            className="mt-5 text-sm font-semibold text-brand"
+          >
+            {useRecovery ? 'Use authenticator code' : 'Use a recovery code'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMfaChallenge(null);
+              setMfaCode('');
+              setUseRecovery(false);
+            }}
+            className="mt-4 block w-full text-xs text-muted-foreground"
+          >
+            Back to sign in
+          </button>
         </div>
       </AuthFrame>
     );

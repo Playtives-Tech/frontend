@@ -3,7 +3,8 @@ import type { PayoutReceipt } from './services/payout-receipt-service';
 const dark = '#193b2c';
 const gold = '#c69b17';
 const muted = '#687c70';
-const cream = '#faf8f2';
+const cream = '#ffffff';
+const rule = '#d8ddd5';
 
 export async function createPayoutReceiptImage(
   receipt: PayoutReceipt,
@@ -39,11 +40,18 @@ export async function createPayoutReceiptImage(
   }
 }
 
-function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: string): string {
+export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: string): string {
   const hasProfit = receipt.profitPaidMinorUnits > 0;
   const hasCapital = receipt.capitalReturnedMinorUnits > 0;
   const firstName = receipt.memberName.trim().split(/\s+/)[0] || 'member';
-  const hero = hasProfit ? receipt.profitPaidMinorUnits : receipt.capitalReturnedMinorUnits;
+  const hero =
+    hasProfit && hasCapital
+      ? receipt.totalPaidMinorUnits
+      : hasProfit
+        ? receipt.profitPaidMinorUnits
+        : receipt.capitalReturnedMinorUnits;
+  const heroAmount = money(hero, true);
+  const totalAmount = money(receipt.totalPaidMinorUnits, true);
   const rows = [
     ['Paid to', receipt.memberName],
     ['Units held', String(receipt.units)],
@@ -55,54 +63,58 @@ function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: string): s
     ...(hasProfit ? [['Profit share paid', money(receipt.profitPaidMinorUnits, true)]] : []),
     ['Receipt no.', receipt.receiptNo],
   ];
-  const titleLines = wrap(receipt.opportunityTitle, 44, 2);
+  const titleLines = wrap(receipt.opportunityTitle, 42, 2);
   const rowMarkup = rows
     .map(([label, value], index) => {
-      const y = 751 + index * 40;
-      return `<text x="192" y="${y}" class="row muted">${escape(label)}</text><line x1="${Math.min(700, 192 + label.length * 14)}" y1="${y - 6}" x2="710" y2="${y - 6}" stroke="#b7c0b8" stroke-width="1" stroke-dasharray="2 3"/><text x="888" y="${y}" text-anchor="end" class="row strong">${escape(value)}</text>`;
+      const y = 762 + index * 46;
+      return `<text x="192" y="${y}" class="row muted">${escape(label)}</text><line x1="${Math.min(480, 210 + label.length * 11)}" y1="${y - 5}" x2="700" y2="${y - 5}" stroke="${rule}" stroke-width="1.5" stroke-dasharray="2 4"/><text x="888" y="${y}" text-anchor="end" class="row strong"${value.length > 28 ? ' textLength="340" lengthAdjust="spacingAndGlyphs"' : ''}>${escape(value)}</text>`;
     })
     .join('');
   const rate =
     receipt.ratePercent == null
       ? ''
       : `${Number(receipt.ratePercent.toFixed(2))}% on ${money(receipt.capitalWorkingMinorUnits || receipt.amountCoFundedMinorUnits, true)} ${hasCapital ? 'co-funded' : 'still working'}`;
-  const note = hasCapital
-    ? 'Figures reflect verified credits for this opportunity.'
-    : 'Your capital stays invested until maturity. Figures reflect this opportunity only.';
+  const note = hasCapital ? '' : 'Your capital stays invested until maturity.';
   const title = titleLines
     .map(
       (line, index) =>
-        `<text x="192" y="${340 + index * 34}" class="subtitle">${escape(line)}</text>`,
+        `<text x="192" y="${340 + index * 31}" class="subtitle">${escape(line)}</text>`,
     )
     .join('');
-  const heroY = titleLines.length > 1 ? 452 : 420;
-  const heroSize = money(hero).length > 10 ? 72 : money(hero).length > 8 ? 84 : 100;
+  const heroY = titleLines.length > 1 ? 444 : 414;
+  const heroSize = heroAmount.length > 16 ? 59 : heroAmount.length > 12 ? 67 : 78;
+  const totalSize = totalAmount.length > 16 ? 31 : 35;
+  const totalY = rows.length > 5 ? 1050 : 1020;
+  const firstNameSize = firstName.length > 12 ? 41 : 47;
+  const heroLabel =
+    hasProfit && hasCapital
+      ? 'CAPITAL & PROFIT PAID'
+      : hasProfit
+        ? 'PROFIT SHARE PAID'
+        : 'CAPITAL RETURNED';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
-    <style>@font-face{font-family:Geist;src:url('${font}') format('woff2')}text{font-family:Geist,Arial,sans-serif}.overline{font-size:20px;letter-spacing:6px;font-weight:650;fill:${muted}}.strong{fill:${dark};font-weight:750}.muted{fill:${muted}}.row{font-size:21px}.subtitle{font-size:27px;fill:#50665a}.small{font-size:17px;fill:${muted}}</style>
-    <rect width="1080" height="1350" fill="${dark}"/>
-    <rect x="130" y="70" width="820" height="1150" fill="${cream}"/>
-    <path d="${Array.from({ length: 41 }, (_, i) => `${i === 0 ? 'M' : 'L'}${130 + i * 20} ${i % 2 ? 1220 : 1205}`).join(' ')} L950 1200 L130 1200Z" fill="${cream}"/>
+    <style>@font-face{font-family:Geist;src:url('${font}') format('woff2')}text{font-family:Geist,Arial,sans-serif;font-variant-numeric:tabular-nums}.overline{font-size:17px;letter-spacing:3.5px;font-weight:600;fill:${muted}}.strong{fill:${dark};font-weight:600}.muted{fill:${muted}}.row{font-size:19px}.subtitle{font-size:23px;fill:#50665a}.small{font-size:15px;fill:${muted}}</style>
+    <rect width="1080" height="1350" fill="#ffffff"/>
+    <rect x="130" y="70" width="820" height="1150" fill="${cream}" stroke="${rule}" stroke-width="2"/>
     <image href="${logo}" x="192" y="120" width="50" height="58"/>
-    <text x="250" y="165" font-size="44" font-weight="650" fill="${dark}">Playtives</text>
-    <rect x="${hasCapital ? 622 : 565}" y="125" width="323" height="48" rx="24" fill="#e1ede4" stroke="#c8dbc9" stroke-width="2"/>
-    <circle cx="${hasCapital ? 646 : 589}" cy="149" r="6" fill="#468b65"/>
-    <text x="${hasCapital ? 668 : 611}" y="156" font-size="17" font-weight="750" letter-spacing="3" fill="${dark}">${hasCapital ? 'PAID TO WALLET' : 'PROFIT PAID TO WALLET'}</text>
-    <text x="192" y="225" class="overline">${hasCapital ? 'CO-FUNDING RECEIPT' : 'PROFIT PAYOUT RECEIPT'}</text>
-    <text x="192" y="300" font-size="57" font-weight="800" fill="${dark}">Well done, ${escape(firstName)}.</text>
+    <text x="250" y="164" font-size="38" font-weight="600" fill="${dark}">Playtives</text>
+    <line x1="192" y1="196" x2="888" y2="196" stroke="${rule}" stroke-width="1.5"/>
+    <text x="192" y="234" class="overline">${hasCapital ? 'CO-FUNDING RECEIPT' : 'PROFIT PAYOUT RECEIPT'}</text>
+    <text x="192" y="300" font-size="${firstNameSize}" font-weight="700" fill="${dark}"${firstName.length > 12 ? ' textLength="660" lengthAdjust="spacingAndGlyphs"' : ''}>Well done, ${escape(firstName)}.</text>
     ${title}
-    <text x="192" y="${heroY}" class="overline">${hasProfit ? 'PROFIT SHARE PAID' : 'CAPITAL RETURNED'}</text>
-    <text x="192" y="${heroY + 105}" font-size="${heroSize}" font-weight="850" letter-spacing="-5" fill="${dark}">${escape(money(hero))}</text>
-    <text x="192" y="${heroY + 145}" class="subtitle">${escape(rate || 'Credited to your wallet')}</text>
-    <g transform="rotate(-8 795 470)"><rect x="700" y="405" width="202" height="91" rx="9" fill="none" stroke="${gold}" stroke-width="5"/><text x="801" y="449" text-anchor="middle" font-size="32" font-weight="850" letter-spacing="3" fill="${gold}">PAID</text><text x="801" y="480" text-anchor="middle" font-size="16" font-weight="750" letter-spacing="2" fill="${gold}">${escape(date(receipt.paidAt).toUpperCase())}</text></g>
-    <line x1="192" y1="596" x2="888" y2="596" stroke="#c9c7bd" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="192" y="${heroY}" class="overline">${heroLabel}</text>
+    <text x="192" y="${heroY + 105}" font-size="${heroSize}" font-weight="700" letter-spacing="-2" fill="${dark}"${heroAmount.length > 13 ? ' textLength="500" lengthAdjust="spacingAndGlyphs"' : ''}>${escape(heroAmount)}</text>
+    <text x="192" y="${heroY + 143}" class="subtitle">${escape(rate || 'Credited to your wallet')}</text>
+    <g transform="rotate(-8 795 470)"><rect x="704" y="409" width="196" height="87" rx="8" fill="${cream}" stroke="${gold}" stroke-width="4"/><text x="802" y="452" text-anchor="middle" font-size="30" font-weight="800" letter-spacing="2.5" fill="${gold}">PAID</text><text x="802" y="480" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1.6" fill="${gold}">${escape(date(receipt.paidAt).toUpperCase())}</text></g>
+    <line x1="192" y1="596" x2="888" y2="596" stroke="${rule}" stroke-width="2" stroke-dasharray="5 5"/>
     <circle cx="200" cy="630" r="8" fill="${dark}"/><line x1="214" y1="630" x2="872" y2="630" stroke="${dark}" stroke-width="2"/><circle cx="880" cy="630" r="8" fill="${gold}"/>
     <text x="192" y="665" class="overline" style="font-size:15px;letter-spacing:3px">CYCLE STARTED</text><text x="888" y="665" text-anchor="end" class="overline" style="font-size:15px;letter-spacing:3px">${hasCapital ? 'CYCLE ENDED' : 'CAPITAL MATURES'}</text>
     <text x="192" y="695" font-size="26" font-weight="650" fill="${dark}">${escape(date(receipt.cycleStartedAt))}</text><text x="888" y="695" text-anchor="end" font-size="26" font-weight="650" fill="${dark}">${escape(date(hasCapital ? receipt.cycleEndedAt : (receipt.maturityAt ?? receipt.cycleEndedAt)))}</text>
-    <line x1="192" y1="720" x2="888" y2="720" stroke="#c9c7bd" stroke-width="2" stroke-dasharray="6 5"/>
+    <line x1="192" y1="720" x2="888" y2="720" stroke="${rule}" stroke-width="2" stroke-dasharray="5 5"/>
     ${rowMarkup}
-    <rect x="192" y="1012" width="696" height="90" fill="${dark}"/><text x="218" y="1068" font-size="21" letter-spacing="3" fill="${cream}">${hasCapital ? 'TOTAL TO YOUR WALLET' : 'PROFIT TO YOUR WALLET'}</text><text x="863" y="1074" text-anchor="end" font-size="43" font-weight="800" fill="#e6bf4b">${escape(money(receipt.totalPaidMinorUnits))}</text>
-    <text x="192" y="1140" class="small">${escape(note)}</text>
-    <text x="130" y="1305" font-size="22" fill="#e6bf4b">Co-own. Grow. Be Wealthy Together.</text><text x="950" y="1305" text-anchor="end" font-size="20" fill="#c7d8cd">playtives.com</text>
+    <rect x="192" y="${totalY}" width="696" height="82" rx="3" fill="${dark}"/><text x="216" y="${totalY + 50}" font-size="16" letter-spacing="1.5" fill="${cream}">${hasCapital ? 'TOTAL TO YOUR WALLET' : 'PROFIT TO YOUR WALLET'}</text><text x="864" y="${totalY + 52}" text-anchor="end" font-size="${totalSize}" font-weight="700" fill="#e6bf4b"${totalAmount.length > 16 ? ' textLength="325" lengthAdjust="spacingAndGlyphs"' : ''}>${escape(totalAmount)}</text>
+    ${note ? `<text x="192" y="${totalY + 119}" class="small">${escape(note)}</text>` : ''}
+    <text x="130" y="1305" font-size="22" fill="${dark}">Co-own. Grow. Be Wealthy Together.</text><text x="950" y="1305" text-anchor="end" font-size="20" fill="${muted}">playtives.com</text>
   </svg>`;
 }
 

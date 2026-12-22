@@ -63,10 +63,7 @@ export function resetPassword(token: string, newPassword: string): Promise<{ mes
   });
 }
 
-export function login(
-  email: string,
-  password: string,
-): Promise<{
+export type LoginSuccess = {
   accessToken: string;
   user: {
     id: string;
@@ -83,11 +80,25 @@ export function login(
     participationAccessApproved: boolean;
     participationAccessExpiresAt: string | null;
   };
-  wallet: WalletSummary;
-}> {
+  wallet?: WalletSummary;
+};
+
+export type LoginMfaChallenge = {
+  mfaRequired: true;
+  challengeToken: string;
+};
+
+export function login(email: string, password: string): Promise<LoginSuccess | LoginMfaChallenge> {
   return api('/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export function verifyLoginMfa(challengeToken: string, code: string): Promise<LoginSuccess> {
+  return api('/v1/auth/mfa/verify', {
+    method: 'POST',
+    body: JSON.stringify({ challengeToken, code }),
   });
 }
 
