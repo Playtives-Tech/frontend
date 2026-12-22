@@ -9,6 +9,7 @@ import {
   IconTrendingUp,
   IconClockHour4,
   IconCoins,
+  IconCalendarStats,
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -389,6 +390,25 @@ export function DashboardHome(): React.JSX.Element {
           />
         )}
       </div>
+
+      {!isGuest ? (
+        <Link
+          href="/wallet/annual-report"
+          className="group relative mt-4 flex items-center gap-3 overflow-hidden rounded-2xl border border-brand/30 bg-[linear-gradient(105deg,rgba(220,239,226,0.75),rgba(255,248,226,0.8)_72%,rgba(255,255,255,0.95))] p-4 shadow-[0_10px_30px_-22px_rgba(10,93,65,0.6)] transition hover:border-brand/55 hover:shadow-[0_14px_34px_-20px_rgba(10,93,65,0.55)] dark:bg-[linear-gradient(105deg,rgba(14,70,51,0.75),rgba(75,60,24,0.35)_72%,rgba(18,35,27,0.9))] sm:mt-5 sm:p-5"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-brand/15 bg-background/80 text-brand shadow-sm">
+            <IconCalendarStats className="size-5" stroke={1.7} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[.16em] text-brand">Year in review</small>
+            <strong className="block text-sm font-semibold">Your financial year</strong>
+            <small className="mt-0.5 block text-xs text-muted-foreground">
+              See what you added, joined and earned
+            </small>
+          </span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white transition group-hover:translate-x-0.5"><ArrowRight className="size-4" /></span>
+        </Link>
+      ) : null}
 
       <WealthCollectiveSpotlight dashboard={collectiveDashboard} position={collectivePosition} />
 

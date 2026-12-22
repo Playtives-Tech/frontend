@@ -73,7 +73,7 @@ export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: str
   const rate =
     receipt.ratePercent == null
       ? ''
-      : `${Number(receipt.ratePercent.toFixed(2))}% on ${money(receipt.capitalWorkingMinorUnits || receipt.amountCoFundedMinorUnits, true)} ${hasCapital ? 'co-funded' : 'still working'}`;
+      : `${Number(receipt.ratePercent.toFixed(2))}% on ${money(hasCapital ? receipt.amountCoFundedMinorUnits : receipt.capitalWorkingMinorUnits, true)} ${hasCapital ? 'co-funded' : 'still working'}`;
   const note = hasCapital ? '' : 'Your capital stays invested until maturity.';
   const title = titleLines
     .map(

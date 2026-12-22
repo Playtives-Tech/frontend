@@ -5,6 +5,7 @@ import {
   IconArrowUpRight,
   IconBuildingBank,
   IconChartLine,
+  IconCalendarStats,
   IconPlus,
   IconWallet,
 } from '@tabler/icons-react';
@@ -89,6 +90,12 @@ export function WalletDashboard(): React.JSX.Element {
           </div>
         </div>
       </section>
+
+      <Link href="/wallet/annual-report" className="mt-5 flex items-center gap-3 rounded-2xl border border-brand/15 bg-brand/[0.035] p-4 transition hover:border-brand/40 hover:bg-brand/[0.07]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><IconCalendarStats className="size-5" stroke={1.7} /></span>
+        <span className="min-w-0 flex-1"><strong className="block text-sm font-semibold">Your financial year</strong><small className="mt-0.5 block text-xs text-muted-foreground">Explore deposits, opportunities and returns by month</small></span>
+        <IconArrowRight className="size-4 shrink-0 text-brand" />
+      </Link>
 
       <section className="mt-5" aria-label="Wallet actions">
         <div className="flex flex-col gap-2 min-[420px]:flex-row">
