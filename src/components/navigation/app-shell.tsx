@@ -7,6 +7,7 @@ import {
   IconLogout2 as LogOut,
 } from '@tabler/icons-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
@@ -216,14 +217,13 @@ export function AppShell({ children }: AppShellProps): React.JSX.Element {
       >
         <div className="flex items-center justify-between gap-2">
           <Link href="/" aria-label="Playtives home" className="min-w-0">
-            <span
-              className={cn(
-                'font-wordmark font-semibold leading-none',
-                sidebarCollapsed ? 'text-2xl' : 'text-4xl',
-              )}
-            >
-              {sidebarCollapsed ? 'p' : 'playtives'}
-            </span>
+            <Image
+              src={sidebarCollapsed ? '/playtives-logo-mark.png' : '/playtives-logo-light.png'}
+              alt="Playtives"
+              width={sidebarCollapsed ? 30 : 168}
+              height={sidebarCollapsed ? 34 : 40}
+              className={sidebarCollapsed ? 'h-9 w-8 object-contain' : 'h-10 w-auto object-contain'}
+            />
           </Link>
           <button
             type="button"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -1387,7 +1388,7 @@ export function PlannerScreen({ step }: { step: string }): React.JSX.Element {
                   </button>
                 </Card>
                 <div className="flex min-h-96 flex-col justify-between overflow-hidden rounded-2xl bg-[linear-gradient(145deg,#073f31,#087049)] p-7 text-white shadow-xl">
-                  <div className="font-wordmark text-lg font-semibold">playtives</div>
+                  <Image src="/playtives-logo-light.png" alt="Playtives" width={130} height={31} className="h-8 w-auto object-contain" />
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-widest text-white/65">
                       My financial freedom goal

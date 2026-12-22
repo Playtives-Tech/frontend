@@ -10,7 +10,7 @@ export async function createPayoutReceiptImage(
   receipt: PayoutReceipt,
 ): Promise<{ svg: string; png: Blob }> {
   const [logo, font] = await Promise.all([
-    fetchDataUrl('/playtives-logo-mark.png'),
+    fetchDataUrl('/playtives-logo-dark.png'),
     fetchDataUrl('/Geist-latin.woff2'),
   ]);
   const svg = payoutReceiptSvg(receipt, logo, font);
@@ -96,8 +96,7 @@ export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: str
     <style>@font-face{font-family:Geist;src:url('${font}') format('woff2')}text{font-family:Geist,Arial,sans-serif;font-variant-numeric:tabular-nums}.overline{font-size:17px;letter-spacing:3.5px;font-weight:600;fill:${muted}}.strong{fill:${dark};font-weight:600}.muted{fill:${muted}}.row{font-size:19px}.subtitle{font-size:23px;fill:#50665a}.small{font-size:15px;fill:${muted}}</style>
     <rect width="1080" height="1350" fill="#ffffff"/>
     <rect x="130" y="70" width="820" height="1150" fill="${cream}" stroke="${rule}" stroke-width="2"/>
-    <image href="${logo}" x="192" y="120" width="50" height="58"/>
-    <text x="250" y="164" font-size="38" font-weight="600" fill="${dark}">Playtives</text>
+    <image href="${logo}" x="192" y="120" width="260" height="62"/>
     <line x1="192" y1="196" x2="888" y2="196" stroke="${rule}" stroke-width="1.5"/>
     <text x="192" y="234" class="overline">${hasCapital ? 'CO-FUNDING RECEIPT' : 'PROFIT PAYOUT RECEIPT'}</text>
     <text x="192" y="300" font-size="${firstNameSize}" font-weight="700" fill="${dark}"${firstName.length > 12 ? ' textLength="660" lengthAdjust="spacingAndGlyphs"' : ''}>Well done, ${escape(firstName)}.</text>

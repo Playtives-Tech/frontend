@@ -1,4 +1,5 @@
 import type { SavedFreedomPlan } from '@/lib/services/freedom-plan-service';
+import Image from 'next/image';
 import { formatNaira } from '@/components/ownership/formatters';
 import { mixCategories, splitBudget } from './wealth-plan-model';
 
@@ -24,7 +25,7 @@ export function WealthRoadmapPrint({ saved }: { saved: SavedFreedomPlan }): Reac
       className="mx-auto max-w-3xl rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-10 print:border-0 print:p-0 print:shadow-none"
     >
       <header className="border-b border-border pb-6">
-        <p className="font-wordmark text-xl font-bold text-brand">playtives</p>
+        <Image src="/playtives-logo-dark.png" alt="Playtives" width={160} height={38} className="h-9 w-auto object-contain" />
         <h1 className="mt-2 text-2xl font-bold">My Wealth Plan</h1>
         <p className="mt-1 text-xs text-muted-foreground">
           Private financial roadmap · Saved {new Date(saved.updatedAt).toLocaleDateString('en-NG')}{' '}

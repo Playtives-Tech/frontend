@@ -155,7 +155,7 @@ export function DashboardHome(): React.JSX.Element {
       <header className="flex items-start justify-between gap-5">
         <div>
           <Image
-            src="/playtives-logo-mark.png"
+            src="/playtives-logo-mark.svg"
             alt="Playtives logo mark"
             width={24}
             height={24}

@@ -16,11 +16,26 @@ export type MemberAnnualReport = {
   generatedAt: string;
   note: string;
   metrics: AnnualMetric[];
+  participationScore: {
+    version: string;
+    total: number;
+    rank: string;
+    level: string | null;
+    message: string;
+    categories: Record<string, { points: number; maximum: number; achieved: number; eligible: number }>;
+    actions: string[];
+    evidenceStatus: string;
+    note: string;
+  };
   opportunities: {
     structure: 'CO_OWNERSHIP' | 'CO_FUNDING';
     committedMinorUnits: number;
     commitmentCount: number;
     returnedMinorUnits: number;
+    returnedOriginalMinorUnits: number;
+    returnCount: number;
+    returnedFromEarlierYearsCount: number;
+    returnedLegacyCount: number;
   }[];
 };
 

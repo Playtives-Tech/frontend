@@ -8,10 +8,10 @@ import {
   IconLogin2 as LogIn,
   IconMail as Mail,
   IconMapPin as MapPin,
-  IconUserPlus as UserPlus,
   IconUsersGroup as UsersRound,
 } from '@tabler/icons-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { type ComponentProps, type FormEvent, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
@@ -262,9 +262,7 @@ export function AuthScreen({ mode }: Readonly<{ mode: AuthMode }>): React.JSX.El
           isSignUp ? 'sm:max-w-3xl lg:w-[50vw] lg:max-w-none' : 'max-w-md'
         }`}
       >
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-brand/10 text-brand">
-          {isSignUp ? <UserPlus className="size-6" /> : <LogIn className="size-6" />}
-        </span>
+        <Image src="/playtives-logo-dark.png" alt="Playtives" width={182} height={44} className="mx-auto h-11 w-auto object-contain" />
         <h1 className="mt-5 font-sans text-2xl font-bold">
           {isSignUp ? 'Create an account.' : 'Welcome back to Playtives.'}
         </h1>

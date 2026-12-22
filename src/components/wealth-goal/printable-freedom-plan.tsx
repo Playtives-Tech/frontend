@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { IconArrowLeft, IconPrinter, IconShare } from '@tabler/icons-react';
 import { getFreedomPlan } from '@/lib/services/freedom-plan-service';
@@ -82,7 +83,7 @@ export function PrintableFreedomPlan(): React.JSX.Element {
         >
           <div className="flex items-start justify-between gap-4 border-b border-border pb-6">
             <div>
-              <p className="font-wordmark text-xl font-bold text-brand">playtives</p>
+              <Image src="/playtives-logo-dark.png" alt="Playtives" width={160} height={38} className="h-9 w-auto object-contain" />
               <h1 className="mt-3 text-2xl font-bold">
                 {saved.draft.v3 ? 'My Wealth Plan' : 'Financial Freedom Plan'}
               </h1>

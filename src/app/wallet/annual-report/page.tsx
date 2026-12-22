@@ -7,12 +7,18 @@ import {
   IconShare,
   IconDownload,
   IconX,
+  IconCompass,
+  IconBuildingBank,
+  IconUsers,
+  IconCalendarPlus,
+  IconInfoCircle,
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { BackButton } from '@/components/ui/back-button';
-import { createMemberAnnualInfographic } from '@/lib/member-annual-infographic';
+import { createMemberAnnualInfographic, createParticipationRankCard } from '@/lib/member-annual-infographic';
+import { useAuthStore } from '@/stores/use-auth-store';
 import {
   getMemberAnnualReport,
   getMemberAnnualSource,
@@ -61,6 +67,7 @@ const total = (metrics: AnnualMetric[], keys: string[]) =>
     .reduce((sum, item) => sum + item.amountMinorUnits, 0);
 
 export default function MemberAnnualReportPage(): React.JSX.Element {
+  const memberName = useAuthStore((state) => state.user?.name);
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
   const [report, setReport] = useState<MemberAnnualReport | null>(null);
@@ -69,7 +76,7 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [preparingPdf, setPreparingPdf] = useState(false);
   const [printRows, setPrintRows] = useState<Record<string, AnnualSourcePage['items']>>({});
-  const [shareImage, setShareImage] = useState<{ url: string; blob: Blob } | null>(null);
+  const [shareImage, setShareImage] = useState<{ kind: 'financial' | 'rank'; url: string; blob: Blob } | null>(null);
   const [preparingShare, setPreparingShare] = useState(false);
 
   useEffect(
@@ -149,15 +156,15 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
     }
   }
 
-  async function openShareImage() {
+  async function openShareImage(kind: 'financial' | 'rank') {
     if (!report || preparingShare) return;
     setPreparingShare(true);
     setError('');
     try {
-      const blob = await createMemberAnnualInfographic(report);
-      setShareImage({ url: URL.createObjectURL(blob), blob });
+      const blob = kind === 'financial' ? await createMemberAnnualInfographic(report) : await createParticipationRankCard(report, memberName);
+      setShareImage({ kind, url: URL.createObjectURL(blob), blob });
     } catch {
-      setError('Could not prepare your infographic. Please try again.');
+      setError('Could not prepare your share card. Please try again.');
     } finally {
       setPreparingShare(false);
     }
@@ -165,12 +172,12 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
 
   async function shareInfographic() {
     if (!shareImage) return;
-    const file = new File([shareImage.blob], `playtives-${year}-year-in-money.png`, {
+    const file = new File([shareImage.blob], `playtives-${year}-${shareImage.kind === 'rank' ? 'participation-rank' : 'year-in-money'}.png`, {
       type: 'image/png',
     });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ title: `My ${year} Playtives year`, files: [file] });
+        await navigator.share({ title: shareImage.kind === 'rank' ? `My ${year} Playtives participation rank` : `My ${year} Playtives year`, files: [file] });
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         downloadInfographic();
@@ -182,7 +189,7 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
     if (!shareImage) return;
     const link = document.createElement('a');
     link.href = shareImage.url;
-    link.download = `playtives-${year}-year-in-money.png`;
+    link.download = `playtives-${year}-${shareImage.kind === 'rank' ? 'participation-rank' : 'year-in-money'}.png`;
     link.click();
   }
 
@@ -237,12 +244,21 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
           </select>
           <button
             type="button"
-            onClick={() => void openShareImage()}
+            onClick={() => void openShareImage('financial')}
             disabled={!report || preparingShare}
             className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             <IconShare className="size-4" />
-            {preparingShare ? 'Preparing…' : 'Share infographic'}
+            {preparingShare ? 'Preparing…' : 'Share finances'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void openShareImage('rank')}
+            disabled={!report || preparingShare}
+            className="inline-flex items-center gap-2 rounded-xl border border-brand bg-background px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50"
+          >
+            <IconShare className="size-4" />
+            Share my rank
           </button>
           <button
             type="button"
@@ -272,13 +288,13 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Share financial year infographic"
+            aria-label={shareImage.kind === 'rank' ? 'Share participation rank' : 'Share financial year infographic'}
             className="flex max-h-[95dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-background shadow-2xl"
           >
             <div className="flex items-center justify-between border-b px-4 py-3">
               <div>
-                <h2 className="text-sm font-semibold">Your year, at a glance</h2>
-                <p className="text-xs text-muted-foreground">A shareable visual summary</p>
+                <h2 className="text-sm font-semibold">{shareImage.kind === 'rank' ? 'Your participation rank' : 'Your year, at a glance'}</h2>
+                <p className="text-xs text-muted-foreground">{shareImage.kind === 'rank' ? 'A card for your journey' : 'A shareable financial summary'}</p>
               </div>
               <button
                 type="button"
@@ -292,9 +308,9 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
             <div className="min-h-0 overflow-y-auto bg-muted/40 p-3">
               <Image
                 src={shareImage.url}
-                alt={`${year} Playtives financial year infographic`}
-                width={1080}
-                height={1350}
+                alt={shareImage.kind === 'rank' ? `${year} Playtives participation rank card` : `${year} Playtives financial year infographic`}
+                width={shareImage.kind === 'rank' ? 900 : 1080}
+                height={shareImage.kind === 'rank' ? 1600 : 1350}
                 unoptimized
                 className="mx-auto h-auto w-full rounded-lg shadow-sm"
               />
@@ -329,6 +345,46 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
       ) : (
         report && (
           <>
+            <section className="annual-keep mt-7 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white p-5 sm:p-7" aria-label="Participation score">
+              <div className="flex flex-wrap items-start justify-between gap-5">
+                <div className="max-w-xl">
+                  <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-brand">Your participation</p>
+                  <h2 className="mt-2 text-xl font-semibold text-slate-900">{report.participationScore.rank}{report.participationScore.level ? ` · Level ${report.participationScore.level}` : ''}</h2>
+                  <p className="mt-2 text-sm text-slate-600">{report.participationScore.message}</p>
+                </div>
+                <div className="min-w-28 rounded-2xl bg-brand px-5 py-4 text-center text-white">
+                  <span className="text-3xl font-semibold tabular-nums">{report.participationScore.total}</span><span className="text-sm text-white/70"> / 100</span>
+                  <p className="text-[10px] uppercase tracking-widest text-white/75">Score</p>
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {([
+                  ['coFunding', 'Co-funding'], ['coOwnership', 'Asset co-ownership'],
+                  ['collectiveMembership', 'Wealth Collective'], ['collectiveTopUps', 'Monthly top-ups'],
+                ] as const).map(([key, label]) => {
+                  const item = report.participationScore.categories[key];
+                  const CategoryIcon = key === 'coFunding' ? IconCompass : key === 'coOwnership' ? IconBuildingBank : key === 'collectiveMembership' ? IconUsers : IconCalendarPlus;
+                  return <div key={key} className="flex items-center gap-3 rounded-xl border border-emerald-100 bg-white p-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-brand"><CategoryIcon className="size-4" /></span>
+                    <div className="min-w-0 flex-1"><div className="flex flex-wrap items-baseline justify-between gap-1 text-sm"><span className="font-medium">{label}</span><span className="text-[11px] text-muted-foreground">{item.eligible === 0 ? 'Not yet eligible' : `${item.achieved} / ${item.eligible}`}</span></div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100"><div className="h-full rounded-full bg-brand" style={{ width: `${item.points / item.maximum * 100}%` }} /></div></div>
+                    <strong className="w-14 shrink-0 text-right text-xs tabular-nums">{Math.round(item.points)} / {item.maximum}</strong>
+                  </div>;
+                })}
+              </div>
+              {report.participationScore.actions.length > 0 && <div className="mt-5">
+                <div className="flex items-center justify-between gap-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-brand">Explore next</h3><span className="text-[11px] text-muted-foreground">At your pace</span></div>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">{report.participationScore.actions.map((action) => {
+                  const isFunding = action.startsWith('Explore suitable');
+                  const isOwnership = action.startsWith('Learn how asset');
+                  const isCollective = action.startsWith('Explore how the Wealth');
+                  const ActionIcon = isFunding ? IconCompass : isOwnership ? IconBuildingBank : isCollective ? IconUsers : IconCalendarPlus;
+                  const title = isFunding ? 'Explore co-funding' : isOwnership ? 'Learn about co-owning' : isCollective ? 'Explore Wealth Collective' : 'Plan a top-up';
+                  return <div key={action} className="flex items-center gap-3 rounded-xl border bg-white px-3 py-2.5"><span className="grid size-8 place-items-center rounded-lg bg-emerald-50 text-brand"><ActionIcon className="size-4" /></span><span className="text-xs font-medium">{title}</span></div>;
+                })}</div>
+              </div>}
+              <details className="mt-4 text-[11px] text-slate-500"><summary className="inline-flex cursor-pointer items-center gap-1"><IconInfoCircle className="size-3.5" /> About this score</summary><p className="mt-2">{report.participationScore.note}</p></details>
+            </section>
             <section
               className="annual-keep mt-7 grid gap-3 sm:grid-cols-3"
               aria-label="Year at a glance"
@@ -409,22 +465,23 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
               </tbody>
             </table>
 
-            <div className="annual-screen-breakdown mt-4 grid gap-3 lg:grid-cols-2">
+            <div className="annual-screen-breakdown mt-4 space-y-4">
               <section className="rounded-2xl border bg-background p-4 sm:p-5">
                 <h2 className="text-sm font-semibold">Opportunities</h2>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <p className="mt-1 text-xs text-muted-foreground">Activity during {year}</p>
+                <div className="mt-4 space-y-3">
                   {report.opportunities.map((item) => (
-                    <div key={item.structure} className="min-w-0 rounded-xl bg-muted/40 p-3">
+                    <div key={item.structure} className="min-w-0 rounded-xl border bg-muted/20 p-4">
                       <p className="text-xs font-semibold text-brand">
                         {item.structure === 'CO_OWNERSHIP' ? 'Co-own' : 'Co-fund'}
                       </p>
-                      <p className="mt-2 break-words text-base font-semibold tabular-nums">
-                        {money(item.committedMinorUnits)}
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        {item.commitmentCount} joined · {money(item.returnedMinorUnits)} capital
-                        returned
-                      </p>
+                      <div className="mt-3 flex flex-wrap gap-x-10 gap-y-4">
+                        <div><p className="text-[11px] text-muted-foreground">Joined this year · {item.commitmentCount}</p><p className="mt-1 break-all text-base font-semibold tabular-nums">{money(item.committedMinorUnits)}</p></div>
+                        <div><p className="text-[11px] text-muted-foreground">Capital returned this year · {item.returnCount}</p><p className="mt-1 break-all text-base font-semibold tabular-nums">{money(item.returnedMinorUnits)}</p></div>
+                      </div>
+                      {item.returnedFromEarlierYearsCount > 0 && <p className="mt-3 text-[11px] text-muted-foreground">{item.returnedFromEarlierYearsCount} returned {item.returnedFromEarlierYearsCount === 1 ? 'position began' : 'positions began'} before {year}.</p>}
+                      {item.returnedLegacyCount > 0 && <p className="mt-2 text-[11px] text-muted-foreground">{item.returnedLegacyCount} {item.returnedLegacyCount === 1 ? 'return came' : 'returns came'} from imported ownership records. These are separate from new joins.</p>}
+                      {item.returnCount > 0 && <p className="mt-1 text-[11px] text-muted-foreground">Original commitment of returned positions: {money(item.returnedOriginalMinorUnits)}</p>}
                     </div>
                   ))}
                 </div>
@@ -485,17 +542,19 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
             </div>
             <div className="annual-pdf-breakdown mt-6 hidden">
               <h2 className="mb-3 text-base font-semibold">Opportunities</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3">
                 {report.opportunities.map((item) => (
                   <section key={item.structure} className="annual-keep rounded-xl border p-3">
                     <h3 className="text-xs font-semibold">
                       {item.structure === 'CO_OWNERSHIP' ? 'Co-own' : 'Co-fund'}
                     </h3>
-                    <p className="mt-1 text-sm font-semibold">{money(item.committedMinorUnits)}</p>
+                    <p className="mt-1 text-sm font-semibold">Joined this year: {money(item.committedMinorUnits)}</p>
                     <p className="text-[10px] text-muted-foreground">
-                      {item.commitmentCount} joined · {money(item.returnedMinorUnits)} capital
-                      returned
+                      {item.commitmentCount} joined · {item.returnCount} capital returns this year: {money(item.returnedMinorUnits)}
                     </p>
+                    {item.returnedFromEarlierYearsCount > 0 && <p className="text-[10px] text-muted-foreground">{item.returnedFromEarlierYearsCount} returned positions began before {year}.</p>}
+                    {item.returnedLegacyCount > 0 && <p className="text-[10px] text-muted-foreground">{item.returnedLegacyCount} returns came from imported ownership records, separate from new joins.</p>}
+                    {item.returnCount > 0 && <p className="text-[10px] text-muted-foreground">Original commitment of returned positions: {money(item.returnedOriginalMinorUnits)}</p>}
                   </section>
                 ))}
               </div>
