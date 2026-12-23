@@ -9,7 +9,6 @@ import {
   IconTrendingUp,
   IconClockHour4,
   IconCoins,
-  IconCalendarStats,
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -391,6 +390,7 @@ export function DashboardHome(): React.JSX.Element {
         )}
       </div>
 
+      {/* Year in review card is temporarily hidden.
       {!isGuest ? (
         <Link
           href="/wallet/annual-report"
@@ -409,6 +409,7 @@ export function DashboardHome(): React.JSX.Element {
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-white transition group-hover:translate-x-0.5"><ArrowRight className="size-4" /></span>
         </Link>
       ) : null}
+      */}
 
       <WealthCollectiveSpotlight dashboard={collectiveDashboard} position={collectivePosition} />
 

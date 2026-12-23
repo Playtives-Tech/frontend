@@ -244,21 +244,21 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
           </select>
           <button
             type="button"
-            onClick={() => void openShareImage('financial')}
-            disabled={!report || preparingShare}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
-          >
-            <IconShare className="size-4" />
-            {preparingShare ? 'Preparing…' : 'Share finances'}
-          </button>
-          <button
-            type="button"
             onClick={() => void openShareImage('rank')}
             disabled={!report || preparingShare}
             className="inline-flex items-center gap-2 rounded-xl border border-brand bg-background px-3 py-2 text-sm font-semibold text-brand disabled:opacity-50"
           >
             <IconShare className="size-4" />
-            Share my rank
+            {preparingShare ? 'Preparing…' : 'Share my rank'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void openShareImage('financial')}
+            disabled={!report || preparingShare}
+            className="inline-flex items-center gap-2 rounded-xl bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            <IconShare className="size-4" />
+            Share finances
           </button>
           <button
             type="button"
@@ -374,7 +374,7 @@ export default function MemberAnnualReportPage(): React.JSX.Element {
               </div>
               {report.participationScore.actions.length > 0 && <div className="mt-5">
                 <div className="flex items-center justify-between gap-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-brand">Explore next</h3><span className="text-[11px] text-muted-foreground">At your pace</span></div>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2">{report.participationScore.actions.map((action) => {
+                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{report.participationScore.actions.map((action) => {
                   const isFunding = action.startsWith('Explore suitable');
                   const isOwnership = action.startsWith('Learn how asset');
                   const isCollective = action.startsWith('Explore how the Wealth');
