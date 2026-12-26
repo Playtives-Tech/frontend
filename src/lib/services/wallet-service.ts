@@ -17,7 +17,7 @@ export type WalletSummary = Readonly<{
 }>;
 
 export function getWallet(): Promise<WalletSummary> {
-  return api<WalletSummary>('/v1/wallet');
+  return api<WalletSummary>('/v1/wallet', { cache: 'no-store' });
 }
 
 export type WalletFundingDetails = Readonly<{
