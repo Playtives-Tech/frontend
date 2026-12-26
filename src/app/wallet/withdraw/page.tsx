@@ -29,6 +29,15 @@ import { trackEvent } from '@/lib/product-analytics';
 
 type Step = 'select-account' | 'enter-amount' | 'review' | 'result';
 
+function formatWalletAmount(minorUnits: number): string {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(minorUnits / 100);
+}
+
 export default function WithdrawPage(): React.JSX.Element {
   const [step, setStep] = useState<Step>('select-account');
   const [selectedAccount, setSelectedAccount] = useState<LinkedAccount | null>(null);
@@ -40,7 +49,7 @@ export default function WithdrawPage(): React.JSX.Element {
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
   const [wallet, setWallet] = useState<WalletSummary | null>(null);
-  const balance = (wallet?.totalAvailableBalanceMinorUnits ?? 0) / 100;
+  const balanceMinorUnits = wallet?.totalAvailableBalanceMinorUnits ?? 0;
   const accounts = useProfileStore((state) => state.accounts);
   const setAccounts = useProfileStore((state) => state.setAccounts);
   useEffect(() => {
@@ -59,23 +68,36 @@ export default function WithdrawPage(): React.JSX.Element {
   }, [setAccounts]);
 
   const parsedAmount = parseInt(amountStr.replace(/\D/g, ''), 10) || 0;
-  const fee = 200;
-  const totalDeduction = parsedAmount + fee;
+  const feeMinorUnits = 20_000;
+  const amountMinorUnits = parsedAmount * 100;
+  const totalDeductionMinorUnits = amountMinorUnits + feeMinorUnits;
 
   const handleAccountSelect = (account: LinkedAccount) => {
     setSelectedAccount(account);
     setStep('enter-amount');
   };
 
-  const handleAmountSubmit = (e: FormEvent) => {
+  const handleAmountSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (parsedAmount < 1000) {
       notify.error('Minimum withdrawal is ₦1,000');
       return;
     }
-    if (totalDeduction > balance) {
+    let currentWallet: WalletSummary;
+    try {
+      currentWallet = await getWallet();
+      setWallet(currentWallet);
+    } catch {
+      notify.error('Your available balance could not be refreshed. Please try again.');
+      return;
+    }
+    if (currentWallet.status !== 'active') {
+      notify.error('Your Wallet is locked, so withdrawals are currently unavailable.');
+      return;
+    }
+    if (totalDeductionMinorUnits > currentWallet.totalAvailableBalanceMinorUnits) {
       notify.error(
-        `You need ${formatNaira(totalDeduction)} available in your Wallet, including the ₦200 fee.`,
+        `You need ${formatWalletAmount(totalDeductionMinorUnits)} available in your Wallet, including the ₦200 fee. Current available balance: ${formatWalletAmount(currentWallet.totalAvailableBalanceMinorUnits)}.`,
       );
       return;
     }
@@ -160,9 +182,9 @@ export default function WithdrawPage(): React.JSX.Element {
               ? 'Your Wallet is locked, so withdrawals are currently unavailable.'
               : kycVerified === false
                 ? 'Complete verification before requesting a withdrawal.'
-                : balance < 1_200
+                : balanceMinorUnits < 120_000
                   ? 'Your available Wallet balance is below ₦1,200. A request needs at least ₦1,000 to send plus the ₦200 fee.'
-                  : `Up to ${formatNaira(Math.max(0, balance - 200))} can be requested from your available Wallet balance after the ₦200 fee.`}
+                  : `Up to ${formatNaira(Math.floor(Math.max(0, balanceMinorUnits - feeMinorUnits) / 100))} can be requested from your available Wallet balance after the ₦200 fee.`}
           </p>
           <p className="mt-1">
             Funds awaiting allocation, currently deployed, or pending settlement cannot be withdrawn
@@ -219,7 +241,7 @@ export default function WithdrawPage(): React.JSX.Element {
             <div>
               <p className="text-sm font-semibold text-muted-foreground">Available balance</p>
               <div className="mt-1 text-xl font-semibold">
-                <BalanceAmount value={formatNaira(balance)} toggle />
+                <BalanceAmount value={formatWalletAmount(balanceMinorUnits)} toggle />
               </div>
             </div>
 
@@ -266,11 +288,11 @@ export default function WithdrawPage(): React.JSX.Element {
             </div>
             <div className="flex justify-between py-3">
               <dt className="text-muted-foreground">Transaction fee</dt>
-              <dd className="font-semibold">{formatNaira(fee)}</dd>
+              <dd className="font-semibold">{formatWalletAmount(feeMinorUnits)}</dd>
             </div>
             <div className="flex justify-between py-3">
               <dt className="font-semibold">Total wallet deduction</dt>
-              <dd className="font-bold text-brand">{formatNaira(totalDeduction)}</dd>
+              <dd className="font-bold text-brand">{formatWalletAmount(totalDeductionMinorUnits)}</dd>
             </div>
             <div className="flex justify-between py-3">
               <dt className="text-muted-foreground">Destination</dt>
@@ -286,7 +308,7 @@ export default function WithdrawPage(): React.JSX.Element {
             </div>
           </dl>
           <p className="mt-4 rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2.5 text-xs leading-5 text-muted-foreground">
-            {formatNaira(totalDeduction)} is reserved from your wallet. The amount sent to your bank
+            {formatWalletAmount(totalDeductionMinorUnits)} is reserved from your wallet. The amount sent to your bank
             account is {formatNaira(parsedAmount)}. Any external bank or payment-provider charge is
             separate.
           </p>
