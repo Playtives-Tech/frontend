@@ -411,7 +411,8 @@ function InterestCard({
     new Intl.NumberFormat('en-NG', {
       style: 'currency',
       currency: interest.currency ?? 'NGN',
-      maximumFractionDigits: 0,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(amount ?? 0);
   return (
     <div className="rounded-2xl border border-brand/20 bg-brand/[.04] p-5">

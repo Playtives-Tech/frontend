@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { IconBuildingEstate, IconPlus } from '@tabler/icons-react';
-import { formatCompactNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
+import { formatNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
 import { PortfolioBreakdown } from '@/components/ownership/portfolio-breakdown';
 import type { Portfolio } from '@/lib/services/portfolio-service';
 
@@ -25,7 +25,7 @@ export function HomePortfolioCard({
             }
           >
             {totalWealthMinorUnits !== null
-              ? formatCompactNairaMinorUnits(totalWealthMinorUnits)
+              ? formatNairaMinorUnits(totalWealthMinorUnits)
               : '—'}
           </p>
           <p className="mb-2 mt-1 text-sm text-muted-foreground">
@@ -34,7 +34,7 @@ export function HomePortfolioCard({
               className="font-semibold text-foreground"
               title={portfolio ? formatNaira(portfolio.availableWalletMinorUnits / 100) : undefined}
             >
-              {portfolio ? formatCompactNairaMinorUnits(portfolio.availableWalletMinorUnits) : '—'}
+              {portfolio ? formatNairaMinorUnits(portfolio.availableWalletMinorUnits) : '—'}
             </span>
           </p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">

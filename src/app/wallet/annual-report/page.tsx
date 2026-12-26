@@ -59,6 +59,7 @@ const money = (minor: number) =>
   new Intl.NumberFormat('en-NG', {
     style: 'currency',
     currency: 'NGN',
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(minor / 100);
 const total = (metrics: AnnualMetric[], keys: string[]) =>

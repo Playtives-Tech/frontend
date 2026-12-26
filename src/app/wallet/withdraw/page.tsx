@@ -80,7 +80,7 @@ export default function WithdrawPage(): React.JSX.Element {
   const handleAmountSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (parsedAmount < 1000) {
-      notify.error('Minimum withdrawal is ₦1,000');
+      notify.error('Minimum withdrawal is ₦1,000.00');
       return;
     }
     let currentWallet: WalletSummary;
@@ -97,7 +97,7 @@ export default function WithdrawPage(): React.JSX.Element {
     }
     if (totalDeductionMinorUnits > currentWallet.totalAvailableBalanceMinorUnits) {
       notify.error(
-        `You need ${formatWalletAmount(totalDeductionMinorUnits)} available in your Wallet, including the ₦200 fee. Current available balance: ${formatWalletAmount(currentWallet.totalAvailableBalanceMinorUnits)}.`,
+        `You need ${formatWalletAmount(totalDeductionMinorUnits)} available in your Wallet, including the ₦200.00 fee. Current available balance: ${formatWalletAmount(currentWallet.totalAvailableBalanceMinorUnits)}.`,
       );
       return;
     }
@@ -183,8 +183,8 @@ export default function WithdrawPage(): React.JSX.Element {
               : kycVerified === false
                 ? 'Complete verification before requesting a withdrawal.'
                 : balanceMinorUnits < 120_000
-                  ? 'Your available Wallet balance is below ₦1,200. A request needs at least ₦1,000 to send plus the ₦200 fee.'
-                  : `Up to ${formatNaira(Math.floor(Math.max(0, balanceMinorUnits - feeMinorUnits) / 100))} can be requested from your available Wallet balance after the ₦200 fee.`}
+                  ? 'Your available Wallet balance is below ₦1,200.00. A request needs at least ₦1,000.00 to send plus the ₦200.00 fee.'
+                  : `Up to ${formatNaira(Math.floor(Math.max(0, balanceMinorUnits - feeMinorUnits) / 100))} can be requested from your available Wallet balance after the ₦200.00 fee.`}
           </p>
           <p className="mt-1">
             Funds awaiting allocation, currently deployed, or pending settlement cannot be withdrawn
@@ -265,7 +265,7 @@ export default function WithdrawPage(): React.JSX.Element {
             <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
               <Info className="mt-0.5 size-3.5 shrink-0 text-brand" aria-hidden="true" />
               <span>
-                A ₦200 transaction fee is included. External bank or payment-provider charges, if
+                A ₦200.00 transaction fee is included. External bank or payment-provider charges, if
                 any, are separate.
               </span>
             </p>

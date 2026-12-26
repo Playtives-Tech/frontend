@@ -25,7 +25,7 @@ import {
   type PlanOutputs,
 } from '@/lib/services/freedom-plan-service';
 import { useAuthStore } from '@/stores/use-auth-store';
-import { formatCompactNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
+import { formatNairaMinorUnits, formatNaira } from '@/components/ownership/formatters';
 import {
   allocationTotal,
   categories,
@@ -39,7 +39,7 @@ import { ExternalHoldings } from './external-holdings';
 
 const naira = (value: number): string => (Number.isFinite(value) ? formatNaira(value) : '—');
 const compact = (value: number): string =>
-  Number.isFinite(value) ? formatCompactNairaMinorUnits(value * 100) : '—';
+  Number.isFinite(value) ? formatNairaMinorUnits(value * 100) : '—';
 const riskText =
   'Illustrative planning figures, not expected or guaranteed returns. Returns vary and you can lose money. Not personal investment advice.';
 
