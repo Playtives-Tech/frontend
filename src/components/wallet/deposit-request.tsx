@@ -21,6 +21,7 @@ import {
 } from '@/lib/services/wallet-service';
 import { getParticipationVerification } from '@/lib/services/profile-service';
 import { trackEvent } from '@/lib/product-analytics';
+import { formatNaira } from '@/components/ownership/formatters';
 
 export function DepositRequest(): React.JSX.Element {
   const [copied, setCopied] = useState(false);
@@ -278,7 +279,7 @@ export function DepositRequest(): React.JSX.Element {
             <div key={request._id} className="flex items-center justify-between gap-4 py-3 text-sm">
               <div>
                 <p className="font-semibold">
-                  ₦{(request.amountMinorUnits / 100).toLocaleString('en-NG')}
+                  {formatNaira(request.amountMinorUnits / 100)}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {new Date(request.createdAt).toLocaleString('en-NG')}

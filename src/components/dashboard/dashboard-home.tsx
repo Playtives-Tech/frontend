@@ -583,12 +583,7 @@ function SpotlightMetric({
 }
 
 function formatSpotlightMoney(minorUnits: number): string {
-  return new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(minorUnits / 100);
+  return formatNaira(minorUnits / 100);
 }
 
 function MobileActivityRow({ item }: Readonly<{ item: ActivityLog }>): React.JSX.Element {
@@ -640,7 +635,8 @@ function formatAmount(amount: number): string {
   return new Intl.NumberFormat('en-NG', {
     style: 'currency',
     currency: 'NGN',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 

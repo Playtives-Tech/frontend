@@ -1,4 +1,5 @@
 import type { MemberAnnualReport } from './services/member-annual-report-service';
+import { formatNaira } from '@/components/ownership/formatters';
 
 const colors = {
   dark: '#173b2c',
@@ -7,13 +8,7 @@ const colors = {
   muted: '#64776c',
   pale: '#edf5ef',
 };
-const amount = (minor: number) =>
-  new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    notation: 'compact',
-    maximumFractionDigits: 1,
-  }).format(minor / 100);
+const amount = (minor: number) => formatNaira(minor / 100);
 const sum = (report: MemberAnnualReport, keys: string[]) =>
   report.metrics
     .filter((metric) => keys.includes(metric.key))
@@ -187,10 +182,12 @@ export function memberAnnualInfographicSvg(
       return `<rect x="${x}" y="${981 - height}" width="34" height="${height}" rx="7" fill="${value === max && value > 0 ? colors.gold : value > 0 ? colors.green : '#c6d8cb'}"/><text x="${x + 17}" y="1008" text-anchor="middle" class="month">${['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'][index]}</text>`;
     })
     .join('');
+  const fitAmount = (value: string, width: number) =>
+    value.length > 12 ? ` textLength="${width}" lengthAdjust="spacingAndGlyphs"` : '';
   const stat = (x: number, label: string, value: number) =>
-    `<text x="${x}" y="503" class="eyebrow">${escape(label)}</text><text x="${x}" y="564" class="stat">${escape(amount(value))}</text>`;
+    `<text x="${x}" y="503" class="eyebrow">${escape(label)}</text><text x="${x}" y="564" class="stat"${fitAmount(amount(value), 260)}>${escape(amount(value))}</text>`;
   const split = (x: number, label: string, value: number, count: number) =>
-    `<rect x="${x}" y="648" width="390" height="152" rx="22" fill="#f4f8f4"/><text x="${x + 25}" y="690" class="split-label">${label}</text><text x="${x + 25}" y="746" class="split-value">${escape(amount(value))}</text><text x="${x + 25}" y="777" class="split-sub">${count} joined this year</text>`;
+    `<rect x="${x}" y="648" width="390" height="152" rx="22" fill="#f4f8f4"/><text x="${x + 25}" y="690" class="split-label">${label}</text><text x="${x + 25}" y="746" class="split-value"${fitAmount(amount(value), 330)}>${escape(amount(value))}</text><text x="${x + 25}" y="777" class="split-sub">${count} joined this year</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
   <style>@font-face{font-family:Geist;src:url('${font}') format('woff2')}text{font-family:Geist,Arial,sans-serif;font-variant-numeric:tabular-nums}.eyebrow{font-size:17px;font-weight:750;letter-spacing:2px;fill:#415e4c}.stat{font-size:45px;font-weight:800;letter-spacing:-1.5px;fill:${colors.dark}}.split-label{font-size:23px;font-weight:750;fill:#146748}.split-value{font-size:41px;font-weight:800;fill:${colors.dark}}.split-sub{font-size:18px;font-weight:600;fill:#455f50}.month{font-size:17px;font-weight:650;fill:#415e4c}</style>
   <rect width="1080" height="1350" fill="#ffffff"/>

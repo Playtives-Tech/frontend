@@ -50,17 +50,17 @@ export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: str
       : hasProfit
         ? receipt.profitPaidMinorUnits
         : receipt.capitalReturnedMinorUnits;
-  const heroAmount = money(hero, true);
-  const totalAmount = money(receipt.totalPaidMinorUnits, true);
+  const heroAmount = money(hero);
+  const totalAmount = money(receipt.totalPaidMinorUnits);
   const rows = [
     ['Paid to', receipt.memberName],
     ['Units held', String(receipt.units)],
-    ['Amount co-funded', money(receipt.amountCoFundedMinorUnits, true)],
+    ['Amount co-funded', money(receipt.amountCoFundedMinorUnits)],
     [
       hasCapital ? 'Capital returned' : 'Capital',
-      hasCapital ? money(receipt.capitalReturnedMinorUnits, true) : 'Still working',
+      hasCapital ? money(receipt.capitalReturnedMinorUnits) : 'Still working',
     ],
-    ...(hasProfit ? [['Profit share paid', money(receipt.profitPaidMinorUnits, true)]] : []),
+    ...(hasProfit ? [['Profit share paid', money(receipt.profitPaidMinorUnits)]] : []),
     ['Receipt no.', receipt.receiptNo],
   ];
   const titleLines = wrap(receipt.opportunityTitle, 42, 2);
@@ -73,7 +73,7 @@ export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: str
   const rate =
     receipt.ratePercent == null
       ? ''
-      : `${Number(receipt.ratePercent.toFixed(2))}% on ${money(hasCapital ? receipt.amountCoFundedMinorUnits : receipt.capitalWorkingMinorUnits, true)} ${hasCapital ? 'co-funded' : 'still working'}`;
+      : `${Number(receipt.ratePercent.toFixed(2))}% on ${money(hasCapital ? receipt.amountCoFundedMinorUnits : receipt.capitalWorkingMinorUnits)} ${hasCapital ? 'co-funded' : 'still working'}`;
   const note = hasCapital ? '' : 'Your capital stays invested until maturity.';
   const title = titleLines
     .map(
@@ -117,12 +117,12 @@ export function payoutReceiptSvg(receipt: PayoutReceipt, logo: string, font: str
   </svg>`;
 }
 
-function money(minor: number, cents = false): string {
+function money(minor: number): string {
   return new Intl.NumberFormat('en-NG', {
     style: 'currency',
     currency: 'NGN',
-    minimumFractionDigits: cents ? 2 : 0,
-    maximumFractionDigits: cents ? 2 : 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(minor / 100);
 }
 

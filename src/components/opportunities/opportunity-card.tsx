@@ -4,6 +4,7 @@ import { IconArrowRight, IconChartPie, IconClock, IconMapPin } from '@tabler/ico
 import { trackEvent } from '@/lib/product-analytics';
 import {
   formatProjectedReturnRate,
+  formatOpportunityMoney,
   formatReturnSchedule,
   formatOpportunityTerm,
   isInterestOpportunityOpen,
@@ -226,7 +227,7 @@ function OpportunityCardDetails({
               className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-1.5 text-muted-foreground ${catalogue ? 'text-[9px]' : 'text-[10px]'}`}
             >
               <span className="font-semibold text-foreground">
-                {minimum > 0 ? `From ${formatCompactNaira(minimum * 100)}` : 'From —'}
+                {minimum > 0 ? `From ${formatOpportunityMoney(minimum * 100)}` : 'From —'}
               </span>
               <span aria-hidden="true" className="text-border">
                 ·
@@ -275,7 +276,7 @@ function OpportunityCardDetails({
       </div>
       {!opportunity.interestModeEnabled && minimum > 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          From {formatCompactNaira(minimum * 100)}
+          From {formatOpportunityMoney(minimum * 100)}
         </p>
       ) : null}
       {!opportunity.interestModeEnabled ? (
@@ -303,13 +304,3 @@ function opportunityHref(opportunity: Opportunity): string {
     : `/discover/${opportunity.slug}`;
 }
 
-function formatCompactNaira(minorUnits: number): string {
-  const amount = minorUnits / 100;
-  if (amount >= 1_000_000) return `₦${compactNumber(amount / 1_000_000)}M`;
-  if (amount >= 1_000) return `₦${compactNumber(amount / 1_000)}K`;
-  return `₦${Math.round(amount).toLocaleString('en-NG')}`;
-}
-
-function compactNumber(value: number): string {
-  return value % 1 === 0 ? String(value) : value.toFixed(1).replace(/\.0$/, '');
-}

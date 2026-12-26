@@ -26,10 +26,10 @@ import { getPortfolio, type PortfolioPosition } from '@/lib/services/portfolio-s
 import { getWealthGoal } from '@/lib/services/wealth-goal-service';
 import { getFreedomPlan } from '@/lib/services/freedom-plan-service';
 import { HorizontalScrollCues } from '@/components/ui/horizontal-scroll-cues';
-import { formatCompactNairaMinorUnits, formatNaira } from './formatters';
+import { formatNairaMinorUnits, formatNaira } from './formatters';
 
 const money = (value: number): string => formatNaira(value / 100);
-const compactMoney = formatCompactNairaMinorUnits;
+const exactMoney = formatNairaMinorUnits;
 const names: Record<PortfolioPosition['kind'], string> = {
   CO_FUNDING: 'Co-Funding',
   CO_OWNERSHIP: 'Co-Ownership',
@@ -264,7 +264,7 @@ export function PortfolioV2(): React.JSX.Element {
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-3 text-xs font-semibold tabular-nums text-brand">
                           <span title={money(item.amountMinorUnits)}>
-                            {compactMoney(item.amountMinorUnits)}
+                            {exactMoney(item.amountMinorUnits)}
                           </span>
                           <span>
                             {((item.amountMinorUnits / allocationTotalMinorUnits) * 100).toFixed(1)}
@@ -309,7 +309,7 @@ export function PortfolioV2(): React.JSX.Element {
                         className="mt-1 break-words text-sm font-semibold tabular-nums"
                         title={money(data.pendingDeploymentMinorUnits)}
                       >
-                        {compactMoney(data.pendingDeploymentMinorUnits)}
+                        {exactMoney(data.pendingDeploymentMinorUnits)}
                       </dd>
                     </div>
                   ) : null}
@@ -320,7 +320,7 @@ export function PortfolioV2(): React.JSX.Element {
                         className="mt-1 break-words text-sm font-semibold tabular-nums"
                         title={money(data.pendingStartMinorUnits)}
                       >
-                        {compactMoney(data.pendingStartMinorUnits)}
+                        {exactMoney(data.pendingStartMinorUnits)}
                       </dd>
                     </div>
                   ) : null}
@@ -331,7 +331,7 @@ export function PortfolioV2(): React.JSX.Element {
                         className="mt-1 break-words text-sm font-semibold tabular-nums"
                         title={money(data.pendingSettlementMinorUnits)}
                       >
-                        {compactMoney(data.pendingSettlementMinorUnits)}
+                        {exactMoney(data.pendingSettlementMinorUnits)}
                       </dd>
                     </div>
                   ) : null}
@@ -816,7 +816,7 @@ export function PortfolioV2(): React.JSX.Element {
                           className="shrink-0 rounded-full bg-brand/5 px-2 py-1 text-xs tabular-nums text-brand"
                           title={money(event.amountMinorUnits)}
                         >
-                          {compactMoney(event.amountMinorUnits)}
+                          {exactMoney(event.amountMinorUnits)}
                         </strong>
                       </li>
                     ),
@@ -914,11 +914,11 @@ function Summary({
         </details>
       </div>
       <p
-        className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold tabular-nums leading-tight sm:text-lg xl:text-[15px]"
+        className="min-w-0 break-words text-sm font-semibold tabular-nums leading-tight sm:text-lg xl:text-[15px]"
         title={money(amount)}
         aria-label={`${label}: ${money(amount)}`}
       >
-        {compactMoney(amount)}
+        {exactMoney(amount)}
       </p>
     </div>
   );
@@ -986,7 +986,7 @@ function PositionCard({ position }: Readonly<{ position: PortfolioPosition }>): 
             className="mt-0.5 break-words text-sm font-semibold tabular-nums"
             title={money(amount)}
           >
-            {compactMoney(amount)}
+            {exactMoney(amount)}
           </p>
         </div>
         <span className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-brand/20 bg-brand/5 px-3 text-xs font-semibold text-brand transition group-hover:bg-brand group-hover:text-white">
